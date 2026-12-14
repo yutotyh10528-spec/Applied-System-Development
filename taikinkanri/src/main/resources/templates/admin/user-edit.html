@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('ユーザー情報編集')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<!--/* SCR-012 ユーザー情報編集画面（連絡先・部署・権限の変更と、パスワードの設定） */-->
+<main class="container narrow">
+    <h1 class="page-title">ユーザー情報の編集 <small class="subtitle" th:text="'（対象：' + ${target.username} + '）'">（対象：a）</small></h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form class="card form-card js-processing" th:action="@{/admin/users/{id}(id=${target.userId})}" method="post" novalidate>
+        <h2 class="card-title">基本情報</h2>
+        <input type="hidden" name="version" th:value="${form.version}">
+        <input type="hidden" name="returnTo" th:value="${returnTo}">
+        <div class="field">
+            <label for="username">ユーザー名 <span class="required">必須</span></label><!--/* UE-01 */-->
+            <input id="username" name="username" type="text" maxlength="50" autocomplete="off"
+                   autocapitalize="none" spellcheck="false" th:value="${form.username}"
+                   th:classappend="${errors['username'] != null} ? 'is-invalid'">
+            <p class="field-error" th:if="${errors['username'] != null}" th:text="${errors['username']}"></p>
+            <p class="hint">変更すると、対象の利用者は新しいユーザー名で再ログインが必要になります。</p>
+        </div>
+        <div class="field">
+            <label for="phoneNumber">電話番号（任意）</label><!--/* UE-01 */-->
+            <input id="phoneNumber" name="phoneNumber" type="tel" maxlength="13" inputmode="tel"
+                   th:value="${form.phoneNumber}" th:classappend="${errors['phoneNumber'] != null} ? 'is-invalid'">
+            <p class="field-error" th:if="${errors['phoneNumber'] != null}" th:text="${errors['phoneNumber']}"></p>
+        </div>
+        <div class="field">
+            <label for="email">メールアドレス（任意）</label><!--/* UE-01 */-->
+            <input id="email" name="email" type="email" maxlength="254"
+                   th:value="${form.email}" th:classappend="${errors['email'] != null} ? 'is-invalid'">
+            <p class="field-error" th:if="${errors['email'] != null}" th:text="${errors['email']}"></p>
+        </div>
+        <div class="field">
+            <label for="departmentId">部署 <span class="required">必須</span></label><!--/* UE-02 */-->
+            <select id="departmentId" name="departmentId" th:classappend="${errors['departmentId'] != null} ? 'is-invalid'">
+                <option th:each="d : ${departments}" th:value="${d.id}"
+                        th:selected="${form.departmentId == '' + d.id}"
+                        th:text="${d.name} + '（' + ${d.count} + '名' + (${d.full} ? '・上限' : '') + '）'">開発部</option>
+            </select>
+            <p class="field-error" th:if="${errors['departmentId'] != null}" th:text="${errors['departmentId']}"></p>
+        </div>
+        <div class="field">
+            <label for="role">権限 <span class="required">必須</span></label><!--/* UE-02 */-->
+            <select id="role" name="role" th:classappend="${errors['role'] != null} ? 'is-invalid'">
+                <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label()}"
+                        th:selected="${form.role == r.name()}">一般ユーザー</option>
+            </select>
+            <p class="field-error" th:if="${errors['role'] != null}" th:text="${errors['role']}"></p>
+            <p class="hint">権限を変更すると、対象の利用者は再ログインが必要になります。</p>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">保存</button><!--/* UE-03 */-->
+            <a class="btn btn-secondary" th:href="@{${returnTo}}">キャンセル</a><!--/* UE-07 */-->
+        </div>
+    </form>
+
+    <!--/* UE-04〜UE-06 パスワードの設定（管理者のみ） */-->
+    <form class="card form-card js-processing" th:action="@{/admin/users/{id}/password(id=${target.userId})}"
+          method="post" novalidate>
+        <h2 class="card-title">パスワードの設定（管理者のみ）</h2>
+        <input type="hidden" name="returnTo" th:value="${returnTo}">
+        <div class="field">
+            <label for="newPassword">新しいパスワード</label><!--/* UE-04 */-->
+            <input id="newPassword" name="newPassword" type="password" maxlength="72" autocomplete="new-password"
+                   th:classappend="${passwordErrors['newPassword'] != null} ? 'is-invalid'">
+            <p class="field-error" th:if="${passwordErrors['newPassword'] != null}" th:text="${passwordErrors['newPassword']}"></p>
+            <p class="hint">8〜72文字で、英字と数字を含めてください</p>
+        </div>
+        <div class="field">
+            <label for="newPasswordConfirm">パスワード再確認</label><!--/* UE-05 */-->
+            <input id="newPasswordConfirm" name="newPasswordConfirm" type="password" maxlength="72" autocomplete="new-password"
+                   th:classappend="${passwordErrors['newPasswordConfirm'] != null} ? 'is-invalid'">
+            <p class="field-error" th:if="${passwordErrors['newPasswordConfirm'] != null}"
+               th:text="${passwordErrors['newPasswordConfirm']}"></p>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">パスワードを設定</button><!--/* UE-06 */-->
+            <span class="note">設定すると、この利用者は再ログインが必要になります（ロックも解除されます）。</span>
+        </div>
+    </form>
+</main>
+</body>
+</html>

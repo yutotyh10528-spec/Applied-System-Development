@@ -1,0 +1,23 @@
+# 本番（VirtualBox の VM1）用の設定。起動: java -jar attendance.jar --spring.profiles.active=prod
+# S-11: mkcert で発行したサーバー証明書（PEM）を使い、8443 で HTTPS だけを公開する（8080 は使わない）
+server:
+  port: 8443
+  ssl:
+    enabled: true
+    certificate: ${TLS_CERT_FILE:/etc/attendance/tls/cert.pem}
+    certificate-private-key: ${TLS_KEY_FILE:/etc/attendance/tls/key.pem}
+  servlet:
+    session:
+      cookie:
+        # S-04: HTTPS 前提で Secure を付ける
+        secure: true
+
+# 運用 10.1: /var/log/attendance/ に日次ローテーション、30日保存
+logging:
+  file:
+    name: /var/log/attendance/app.log
+  logback:
+    rollingpolicy:
+      file-name-pattern: /var/log/attendance/app.log.%d{yyyy-MM-dd}.%i.gz
+      max-history: 30
+      max-file-size: 100MB

@@ -1,23 +1,77 @@
+# WEB勤怠管理システム 共通設定
+# - 開発（既定）: http://localhost:8080
+# - 本番（VM）: --spring.profiles.active=prod（HTTPS 8443。application-prod.yml）
+# - デモ: --spring.profiles.active=demo（各部署50名の仮データ。application-demo.yml）
 spring:
   application:
-    name: taikinkanri
+    name: attendance
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/attendance}
     username: ${DB_USERNAME:attendance}
-    password: ${DB_PASSWORD}
-  sql:
-    init:
-      mode: always   # 起動のたびに schema.sql を実行する
+    password: ${DB_PASSWORD:}
+    hikari:
+      # NFR-02: 接続プールの上限20
+      maximum-pool-size: 20
+      # E-SYS-001: ロック待ちは5秒で打ち切る
+      connection-init-sql: SET lock_timeout = '5s'
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: none   # テーブルは schema.sql で作る
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  # S-12: スタックトレースや例外の詳細は返さない
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-exception: false
+    include-binding-errors: never
+    whitelabel:
+      enabled: false
+  servlet:
+    session:
+      # S-04: 無操作30分で失効。HttpOnly・SameSite=Lax（Secure は prod で有効）
+      timeout: 30m
+      cookie:
+        name: JSESSIONID
+        http-only: true
+        secure: ${COOKIE_SECURE:false}
+        same-site: lax
+      tracking-modes: cookie
+
+# 監視: /actuator/health（デモ前の確認用。詳細は出さない）
 management:
   endpoints:
     web:
       exposure:
         include: health
+  endpoint:
+    health:
+      show-details: never
+
+# 業務設定（詳細設計 10. B-08）
 attendance:
-  alert-time: "22:00"   # 退勤アラートの基準時刻（設計 B-08）
+  alert-time: "22:00"
   alert-interval-minutes: 30
   alert-check-interval-ms: 300000
+  alert-initial-delay-ms: 60000
+  department-capacity: 50
+  page-size: 50
+  max-failed-logins: 5
+  lock-minutes: 15
+
+# ログ（詳細設計 7.2）: 操作ID・利用者IDを全行に出す
+logging:
+  pattern:
+    level: "%5p [%X{opId:--}] [user=%X{userId:--}]"
+  level:
+    root: INFO
+    operation: INFO
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: ERROR

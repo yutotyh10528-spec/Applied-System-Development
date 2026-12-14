@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('部署内勤怠状況一覧')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<!--/* SCR-007 部署内勤怠状況一覧（同一部署は最大50名のためページ送りなし） */-->
+<main class="container">
+    <h1 class="page-title">部署内勤怠状況一覧 <small class="subtitle" th:text="${department.departmentName}">開発部</small></h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form class="toolbar js-filter-form" method="get" th:action="@{/department/attendance}">
+        <a class="btn btn-secondary btn-sm" th:href="@{/department/attendance(date=${prevDate})}">◀ 前日</a>
+        <label class="toolbar-field">日付
+            <input type="date" name="date" th:value="${date}" th:max="${today}" class="js-autosubmit"><!--/* D-01 */-->
+        </label>
+        <button type="submit" class="btn btn-secondary btn-sm">表示</button>
+        <a class="btn btn-secondary btn-sm" th:if="${nextDate != null}"
+           th:href="@{/department/attendance(date=${nextDate})}">翌日 ▶</a>
+        <span class="spacer"></span>
+        <a class="btn btn-secondary btn-sm" th:href="@{/attendance}">戻る</a><!--/* D-03 */-->
+    </form>
+
+    <h2 class="section-title" th:text="${dateLabel}">2026年11月19日（木）</h2>
+    <!--/* D-02 一覧 */-->
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">ユーザー名</th>
+                <th scope="col">勤務地</th>
+                <th scope="col">状態</th>
+                <th scope="col">出勤</th>
+                <th scope="col">退勤</th>
+                <th scope="col">電話番号</th>
+                <th scope="col">メールアドレス</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${department.rows}">
+                <td th:text="${r.username}">user</td>
+                <td th:text="${r.location}">本社</td>
+                <td><span th:class="'state state-' + ${r.stateKey}" th:text="${r.stateLabel}">勤務中</span></td>
+                <td th:text="${r.clockIn}">09:00</td>
+                <td th:text="${r.clockOut}">—</td>
+                <td th:text="${r.phone}">未登録</td>
+                <td class="cell-email" th:text="${r.email}">未登録</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(department.rows)}">
+                <td colspan="7" class="empty">該当するユーザーがいません</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

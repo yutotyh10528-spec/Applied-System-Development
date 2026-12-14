@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<!--/* 共通部品: head・共通ヘッダー（H-01）・メッセージ領域（H-02）・処理中表示（H-03） */-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <title th:text="${title} + '｜勤怠管理システム'">勤怠管理システム</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/common.js}" defer></script>
+</head>
+<body>
+
+<!--/* H-01 共通ヘッダー（ログイン後の全画面） */-->
+<header th:fragment="header" class="app-header" th:if="${loginUser != null}">
+    <a class="app-name" th:href="@{/home}">勤怠管理システム</a>
+    <span class="spacer"></span>
+    <span class="header-user">
+        <span class="header-user-name" th:text="${loginUser.username}">user</span>
+        <span class="role-badge" th:if="${loginUser.admin}">管理者</span>
+    </span>
+    <a class="btn btn-header" th:href="@{/home}">ホーム</a>
+    <form class="inline-form js-processing" th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-header">ログアウト</button>
+    </form>
+</header>
+
+<!--/* H-02 メッセージ領域（成功は緑、エラーは赤、案内は青） */-->
+<div th:fragment="messages" id="messages" class="messages" aria-live="polite">
+    <div class="msg msg-ok" th:if="${successMessage != null}" th:text="${successMessage}"></div>
+    <div class="msg msg-err" th:if="${errorMessage != null}" th:text="${errorMessage}"></div>
+    <div class="msg msg-info" th:if="${infoMessage != null}" th:text="${infoMessage}"></div>
+</div>
+
+</body>
+</html>

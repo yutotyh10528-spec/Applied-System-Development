@@ -1,0 +1,14 @@
+# テスト用の設定（DB は組み込み PostgreSQL。IntegrationTestBase が接続先を設定する）
+attendance:
+  scheduler:
+    enabled: false
+
+spring:
+  thymeleaf:
+    cache: false
+
+logging:
+  level:
+    root: WARN
+    com.example.attendance: WARN
+    operation: WARN

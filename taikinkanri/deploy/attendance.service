@@ -1,0 +1,28 @@
+# /etc/systemd/system/attendance.service
+# WEB勤怠管理システム（VM1: Ubuntu Server）。異常終了時は5秒後に自動再起動する（基本設計 10.1）。
+[Unit]
+Description=WEB Attendance Management System
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=attendance
+Group=attendance
+WorkingDirectory=/opt/attendance
+EnvironmentFile=/etc/attendance/attendance.env
+Environment=TZ=Asia/Tokyo
+ExecStart=/usr/bin/java -Xms256m -Xmx768m -Dfile.encoding=UTF-8 -jar /opt/attendance/attendance.jar --spring.profiles.active=prod
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+
+# 最小権限
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/log/attendance
+
+[Install]
+WantedBy=multi-user.target

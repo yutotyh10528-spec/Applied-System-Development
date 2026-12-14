@@ -1,0 +1,8 @@
+# デモ・負荷試験用（基本設計 10.6）。起動: --spring.profiles.active=demo（本番と併用する場合は prod,demo）
+# 部署ごとに上限（50名）まで仮の利用者を作成し、パスワードの一覧を CSV に出力する。
+# 一般ユーザーが既にいる場合は何もしない。
+attendance:
+  demo:
+    password-file: demo-users.csv
+    generate-attendance: true
+    history-days: 30

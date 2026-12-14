@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('エラー')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<!--/* SCR-014 エラーページ（例外の詳細は表示せず、ログに記録する） */-->
+<main class="container narrow">
+    <section class="card error-card">
+        <p class="error-status" th:text="${status}">500</p>
+        <h1 class="error-title">ページを表示できません。</h1><!--/* Z-01 */-->
+        <p class="error-message" th:text="${errorMessage}">システムエラーが発生しました</p>
+        <p class="note">ホームに戻ってください</p>
+        <a class="btn btn-primary" th:href="@{/home}">ホームへ</a><!--/* Z-02 */-->
+    </section>
+</main>
+</body>
+</html>
