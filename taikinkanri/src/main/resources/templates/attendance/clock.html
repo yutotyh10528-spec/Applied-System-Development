@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('打刻')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<!--/* SCR-004 打刻画面(一般) ／ SCR-008 打刻画面(管理者) */-->
+<main id="clock-page" class="container"
+      th:data-server-time="${serverTime}"
+      th:data-today="${today}"
+      th:data-state="${status.state}"
+      th:data-work-date="${status.workDate}"
+      th:data-alert="${status.alertVoice}"
+      th:data-alert-message="${alertMessage}"
+      th:data-status-url="@{/api/attendance/status}"
+      th:data-api-base="@{/api}">
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <section class="card clock-card">
+        <div class="clock-head">
+            <span class="clock-user" th:text="${loginUser.username}">user</span><!--/* A-01 */-->
+            <span class="state-label">状態：<strong id="stateLabel" th:text="${status.stateLabel()}"
+                                                  th:class="'state state-' + ${status.state}">未出勤</strong></span><!--/* A-08 */-->
+            <span id="clockInInfo" class="clock-in-info" th:classappend="${previousDayShift} ? 'previous-day'"
+                  th:text="${clockInLabel != null} ? '出勤 ' + ${clockInLabel} : ''"></span>
+        </div>
+        <div class="clock-date" th:text="${todayLabel}">2026年11月19日（木）</div>
+        <div id="clock" class="clock" aria-live="off">--:--:--</div><!--/* A-02 */-->
+
+        <div class="field field-inline">
+            <label for="workLocation">勤務地</label><!--/* A-03 */-->
+            <select id="workLocation" name="workLocation">
+                <option th:each="loc : ${locations}" th:value="${loc.label()}" th:text="${loc.label()}"
+                        th:selected="${loc.label() == selectedLocation}">本社</option>
+            </select>
+        </div>
+
+        <!--/* A-09 音声通知の警告と A-13 確認 */-->
+        <div id="alertBox" class="alert" role="alert" th:hidden="${!status.alertVoice}">
+            <span id="alertText" th:text="${alertMessage}">退勤の打刻がありません（22:00を過ぎています）</span>
+            <button type="button" id="ackButton" class="btn btn-sm btn-alert">確認</button>
+        </div>
+
+        <div class="punch-buttons">
+            <button type="button" class="btn btn-punch btn-in" data-action="clock-in" id="btnClockIn"
+                    th:disabled="${status.state != 'NOT_STARTED'}">出勤</button><!--/* A-04 */-->
+            <button type="button" class="btn btn-punch btn-out" data-action="clock-out" id="btnClockOut"
+                    th:disabled="${status.state != 'WORKING'}">退勤</button><!--/* A-05 */-->
+            <button type="button" class="btn btn-punch btn-break" data-action="break-start" id="btnBreakStart"
+                    th:disabled="${status.state != 'WORKING'}">休憩開始</button><!--/* A-06 */-->
+            <button type="button" class="btn btn-punch btn-break-end" data-action="break-end" id="btnBreakEnd"
+                    th:disabled="${status.state != 'BREAKING'}">休憩終了</button><!--/* A-07 */-->
+        </div>
+        <p id="processing" class="processing" hidden>処理中…</p><!--/* H-03 */-->
+    </section>
+
+    <nav class="nav-buttons" aria-label="画面の移動">
+        <th:block th:if="${isAdmin}">
+            <a class="btn btn-primary" th:href="@{/admin/attendance}">管理者ホーム</a><!--/* M-01 */-->
+            <a class="btn btn-secondary" th:href="@{/attendance/records}">ユーザー情報</a><!--/* M-03 */-->
+            <a class="btn btn-secondary" th:href="@{/department/attendance}">部署の状況</a><!--/* M-04 */-->
+        </th:block>
+        <th:block th:unless="${isAdmin}">
+            <a class="btn btn-secondary" th:href="@{/attendance/records}">ユーザー情報</a><!--/* A-10 */-->
+            <a class="btn btn-secondary" th:href="@{/department/attendance}">部署の状況</a><!--/* A-11 */-->
+        </th:block>
+    </nav>
+
+    <div class="sound-area">
+        <button type="button" id="enableSound" class="btn btn-secondary">通知音を有効にする</button><!--/* A-12 */-->
+        <p class="note">通知音は［通知音を有効にする］を押した後だけ鳴ります（ブラウザの自動再生の制限のため）。</p>
+    </div>
+    <audio id="alarm" th:src="@{/audio/alarm.wav}" preload="auto"></audio>
+</main>
+<script th:src="@{/js/clock.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('社員ごとの詳細勤怠管理表')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<!--/* SCR-010 社員ごとの詳細勤怠管理表 */-->
+<main id="admin-detail" class="container wide"
+      th:data-api-base="@{/api/admin/attendances/}"
+      th:data-username="${target.username}">
+    <h1 class="page-title">社員ごとの詳細勤怠管理表</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <!--/* U-01 ユーザー情報 */-->
+    <section class="card user-card">
+        <dl class="info-list">
+            <div><dt>ユーザー名</dt><dd th:text="${target.username}">a</dd></div>
+            <div><dt>電話番号</dt><dd th:text="${target.phoneDisplay}">未登録</dd></div>
+            <div><dt>メールアドレス</dt><dd th:text="${target.emailDisplay}">未登録</dd></div>
+            <div><dt>部署</dt><dd th:text="${target.departmentName}">開発部</dd></div>
+            <div><dt>権限</dt><dd th:text="${target.roleLabel}">一般ユーザー</dd></div>
+        </dl>
+        <div class="actions">
+            <a class="btn btn-primary" th:href="@{/admin/users/{id}/edit(id=${target.userId}, returnTo=${returnTo})}">編集</a><!--/* U-02 */-->
+            <a class="btn btn-secondary" th:href="@{${backUrl}}">戻る</a><!--/* U-06 */-->
+        </div>
+    </section>
+
+    <!--/* U-03 月の選択 */-->
+    <form class="toolbar js-filter-form" method="get" th:action="@{/admin/users/{id}/attendance(id=${target.userId})}">
+        <a class="btn btn-secondary btn-sm"
+           th:href="@{/admin/users/{id}/attendance(id=${target.userId}, month=${prevMonth}, back=${back})}">◀ 前月</a>
+        <label class="toolbar-field">月
+            <input type="month" name="month" th:value="${month}" th:max="${currentMonth}" class="js-autosubmit">
+        </label>
+        <input type="hidden" name="back" th:value="${back}">
+        <button type="submit" class="btn btn-secondary btn-sm">表示</button>
+        <a class="btn btn-secondary btn-sm" th:if="${nextMonth != null}"
+           th:href="@{/admin/users/{id}/attendance(id=${target.userId}, month=${nextMonth}, back=${back})}">翌月 ▶</a>
+    </form>
+
+    <h2 class="section-title" th:text="${monthLabel}">2026年11月</h2>
+    <!--/* U-04 日別の表（時間をクリックすると SCR-013 を開く） */-->
+    <div th:replace="~{fragments/records-table :: table(${records}, true)}"></div>
+    <p class="note">時間をクリックすれば編集できます</p>
+
+    <!--/* U-05 月間合計 */-->
+    <section class="summary" aria-label="月間合計">
+        <div class="summary-item"><span>月間総勤務時間</span><strong th:text="${records.summary.totalWork}">0:00</strong></div>
+        <div class="summary-item"><span>総休憩時間</span><strong th:text="${records.summary.totalBreak}">0:00</strong></div>
+        <div class="summary-item"><span>出勤日数</span><strong th:text="${records.summary.days} + '日'">0日</strong></div>
+        <p class="note">退勤済みの勤怠を集計しています（分未満は切り捨て）。</p>
+    </section>
+
+    <!--/* SCR-013 勤怠編集ダイアログ（修正理由の入力欄は作らない: 決定 #32） */-->
+    <dialog id="editDialog" class="dialog dialog-wide" aria-labelledby="editTitle">
+        <form id="editForm" novalidate>
+            <h2 id="editTitle" class="dialog-title">勤怠の編集</h2>
+            <p class="card card-muted">対象：<span id="editTarget"></span></p><!--/* X-07 */-->
+            <div id="editError" class="msg msg-err" role="alert" hidden></div>
+            <div class="form-grid">
+                <label for="editClockIn">出勤日時</label><!--/* X-01 */-->
+                <input type="datetime-local" step="1" id="editClockIn" required>
+                <label for="editClockOut">退勤日時</label><!--/* X-02 */-->
+                <div>
+                    <input type="datetime-local" step="1" id="editClockOut">
+                    <p class="hint">空にすると勤務中になります。勤務日の翌日12:00まで入力できます。</p>
+                </div>
+                <label for="editLocation">勤務地</label><!--/* X-04 */-->
+                <select id="editLocation">
+                    <option th:each="loc : ${locations}" th:value="${loc.label()}" th:text="${loc.label()}">本社</option>
+                </select>
+            </div>
+            <fieldset class="group"><!--/* X-03 */-->
+                <legend>休憩（追加・削除）</legend>
+                <div id="breakRows"></div>
+                <button type="button" id="addBreak" class="btn btn-secondary btn-sm">＋ 行を追加</button>
+            </fieldset>
+            <div class="dialog-actions">
+                <button type="submit" class="btn btn-primary" id="editSave">保存</button><!--/* X-05 */-->
+                <button type="button" class="btn btn-secondary" id="editCancel">キャンセル</button><!--/* X-06 */-->
+            </div>
+        </form>
+    </dialog>
+    <template id="breakRowTemplate">
+        <div class="break-row">
+            <span class="break-no"></span>
+            <input type="datetime-local" step="1" class="break-start" aria-label="休憩開始日時">
+            <span class="break-sep">〜</span>
+            <input type="datetime-local" step="1" class="break-end" aria-label="休憩終了日時">
+            <button type="button" class="btn btn-secondary btn-sm break-remove">削除</button>
+        </div>
+    </template>
+</main>
+<script th:src="@{/js/admin-detail.js}" defer></script>
+</body>
+</html>

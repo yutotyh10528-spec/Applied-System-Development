@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('社員全員勤怠管理表')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<!--/* SCR-009 社員全員勤怠管理表（60秒ごとに自動更新。入力中・ダイアログ表示中は更新しない） */-->
+<main id="admin-list" class="container wide" data-auto-refresh="60">
+    <div class="page-head">
+        <h1 class="page-title">社員全員勤怠管理表</h1>
+        <a class="btn btn-primary" th:href="@{/admin/users/new}">新規登録</a><!--/* SA-06 */-->
+    </div>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form class="toolbar js-filter-form" method="get" th:action="@{/admin/attendance}">
+        <label class="toolbar-field">日付<!--/* SA-01 */-->
+            <input type="date" name="date" th:value="${date}" class="js-autosubmit">
+        </label>
+        <label class="toolbar-field">部署名<!--/* SA-02 */-->
+            <select name="departmentId" class="js-autosubmit">
+                <option value="" th:selected="${departmentId == null}">全部署</option>
+                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"
+                        th:selected="${departmentId != null and d.id == departmentId}">開発部</option>
+            </select>
+        </label>
+        <label class="toolbar-field">名前行<!--/* SA-03（ユーザー名のローマ字の頭文字） */-->
+            <select name="initial" class="js-autosubmit">
+                <option value="" th:selected="${initial == null}" th:text="'全て(' + ${page.allCount} + ')'">全て</option>
+                <option th:each="row : ${rows}" th:value="${row}" th:selected="${row == initial}"
+                        th:text="${row} + '(' + ${page.rowCounts.get(row)} + ')'">あ(0)</option>
+            </select>
+        </label>
+        <input type="hidden" name="page" value="1">
+        <button type="submit" class="btn btn-secondary btn-sm">表示</button>
+    </form>
+
+    <div class="list-head">
+        <h2 class="section-title" th:text="${dateLabel}">2026年11月19日（木）</h2>
+        <!--/* SA-08 件数 */-->
+        <p class="count" th:if="${page.total > 0}"
+           th:text="'該当 ' + ${page.total} + '名（' + ${page.from} + '〜' + ${page.to} + '名を表示）'">該当 0名</p>
+    </div>
+
+    <!--/* SA-04 一覧 */-->
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">ユーザー名</th>
+                <th scope="col">部署</th>
+                <th scope="col">勤務地</th>
+                <th scope="col">メールアドレス</th>
+                <th scope="col">電話番号</th>
+                <th scope="col">労働時間</th>
+                <th scope="col">休憩総時間</th>
+                <th scope="col">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${page.rows}">
+                <td>
+                    <a th:href="@{/admin/users/{id}/attendance(id=${r.userId}, back=${listQuery})}" th:text="${r.username}">a</a>
+                    <span class="role-badge small" th:if="${r.admin}">管理者</span>
+                </td>
+                <td th:text="${r.departmentName}">開発部</td>
+                <td th:text="${r.location}">本社</td>
+                <td class="cell-email" th:text="${r.email}">a@example.com</td>
+                <td th:text="${r.phone}">未登録</td>
+                <td th:text="${r.workTime}" th:classappend="${r.workTime == '勤務中'} ? 'cell-working'">8:00</td>
+                <td th:text="${r.breakTime}">1:00</td>
+                <td class="cell-actions">
+                    <a class="btn btn-secondary btn-sm"
+                       th:href="@{/admin/users/{id}/edit(id=${r.userId}, returnTo=${returnTo})}">編集</a>
+                    <button type="button" class="btn btn-danger btn-sm js-delete"
+                            th:attr="data-user-id=${r.userId}, data-username=${r.username}, data-version=${r.version},
+                                     data-blocked=${r.deleteBlockedMessage}">削除</button><!--/* SA-05 */-->
+                </td>
+            </tr>
+            <tr th:if="${page.total == 0}">
+                <td colspan="8" class="empty">該当するユーザーがいません</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!--/* SA-07 ページ送り（絞り込みを保持） */-->
+    <nav class="pagination" aria-label="ページ送り" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrev()}" class="page-link"
+           th:href="@{/admin/attendance(date=${date}, departmentId=${departmentId}, initial=${initial}, page=${page.page - 1})}">前へ</a>
+        <span th:unless="${page.hasPrev()}" class="page-link disabled" aria-disabled="true">前へ</span>
+        <th:block th:each="p : ${page.pageLinks}">
+            <span th:if="${p.gap}" class="page-gap">…</span>
+            <span th:if="${!p.gap and p.current}" class="page-link current" aria-current="page" th:text="${p.page}">1</span>
+            <a th:if="${!p.gap and !p.current}" class="page-link" th:text="${p.page}"
+               th:href="@{/admin/attendance(date=${date}, departmentId=${departmentId}, initial=${initial}, page=${p.page})}">2</a>
+        </th:block>
+        <a th:if="${page.hasNext()}" class="page-link"
+           th:href="@{/admin/attendance(date=${date}, departmentId=${departmentId}, initial=${initial}, page=${page.page + 1})}">次へ</a>
+        <span th:unless="${page.hasNext()}" class="page-link disabled" aria-disabled="true">次へ</span>
+    </nav>
+
+    <!--/* SA-09 削除の確認ダイアログ */-->
+    <dialog id="deleteDialog" class="dialog" aria-labelledby="deleteDialogText">
+        <form id="deleteForm" method="post" th:action="@{/admin/users/0/delete}" class="js-processing">
+            <p id="deleteDialogText" class="dialog-title">「」を削除します。よろしいですか？</p>
+            <p class="note">削除したユーザーはログインできなくなり、一覧からも消えます（勤怠の記録は残ります）。</p>
+            <input type="hidden" name="version" id="deleteVersion">
+            <input type="hidden" name="listQuery" th:value="${listQuery}">
+            <div class="dialog-actions">
+                <button type="submit" class="btn btn-danger">削除する</button>
+                <button type="button" class="btn btn-secondary" id="deleteCancel">キャンセル</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+<script th:src="@{/js/admin-list.js}" defer></script>
+</body>
+</html>

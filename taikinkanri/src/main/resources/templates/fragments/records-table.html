@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/*
+  日別の表（SCR-005 R-02・SCR-010 U-04）。
+  editable=true のときは時刻をボタンにし、クリックで勤怠編集ダイアログ（SCR-013）を開く。
+*/-->
+<div th:fragment="table(records, editable)" class="table-wrap">
+    <table class="table records-table">
+        <thead>
+        <tr>
+            <th scope="col">日付</th>
+            <th scope="col">勤務地</th>
+            <th scope="col">出勤</th>
+            <th scope="col">退勤</th>
+            <th scope="col">休憩入</th>
+            <th scope="col">休憩終</th>
+            <th scope="col">労働時間</th>
+            <th scope="col">休憩総時間</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${records.rows}"
+            th:attr="data-attendance-id=${r.attendanceId}, data-version=${r.version}, data-work-date=${r.workDate},
+                     data-date-label=${r.dateLabel}, data-clock-in=${r.clockInInput}, data-clock-out=${r.clockOutInput},
+                     data-location=${r.location}, data-breaks=${r.breaksJson}">
+            <td th:text="${r.dateLabel}">10月1日（水）</td>
+            <td th:text="${r.location}">本社</td>
+            <td>
+                <button th:if="${editable}" type="button" class="link-button js-edit" th:text="${r.clockIn}"
+                        th:attr="aria-label=${r.dateLabel} + 'の勤怠を編集'">09:00</button>
+                <span th:unless="${editable}" th:text="${r.clockIn}">09:00</span>
+            </td>
+            <td>
+                <button th:if="${editable}" type="button" class="link-button js-edit" th:text="${r.clockOut}">18:00</button>
+                <span th:unless="${editable}" th:text="${r.clockOut}">18:00</span>
+            </td>
+            <td>
+                <th:block th:if="${#lists.isEmpty(r.breakStarts)}">—</th:block>
+                <span th:each="s : ${r.breakStarts}" class="stack">
+                    <button th:if="${editable}" type="button" class="link-button js-edit" th:text="${s}">12:00</button>
+                    <th:block th:unless="${editable}" th:text="${s}">12:00</th:block>
+                </span>
+            </td>
+            <td>
+                <th:block th:if="${#lists.isEmpty(r.breakEnds)}">—</th:block>
+                <span th:each="e : ${r.breakEnds}" class="stack">
+                    <button th:if="${editable}" type="button" class="link-button js-edit" th:text="${e}">13:00</button>
+                    <th:block th:unless="${editable}" th:text="${e}">13:00</th:block>
+                </span>
+            </td>
+            <td th:text="${r.workTime}" th:classappend="${!r.finished} ? 'cell-working'">8:00</td>
+            <td th:text="${r.breakTime}">1:00</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(records.rows)}">
+            <td colspan="8" class="empty">記録がありません</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

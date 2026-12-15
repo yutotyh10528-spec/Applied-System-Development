@@ -1,2 +1,11 @@
-/mvnw text eol=lf
+# 改行コード（Windows で編集し、Linux の VM で動かすため）
+* text=auto
+*.sh text eol=lf
+mvnw text eol=lf
+# VM に送る systemd・環境ファイル（CRLF だと値の末尾に \r が付いて読めなくなる）
+deploy/* text eol=lf
 *.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.wav binary
+*.jar binary
+*.png binary

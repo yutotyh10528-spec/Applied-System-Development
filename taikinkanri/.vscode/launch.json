@@ -5,7 +5,7 @@
       "type": "java",
       "name": "taikinkanri (dev)",
       "request": "launch",
-      "mainClass": "com.example.taikinkanri.TaikinkanriApplication",
+      "mainClass": "com.example.attendance.AttendanceApplication",
       "projectName": "taikinkanri",
       "envFile": "${workspaceFolder}/.env"
     }

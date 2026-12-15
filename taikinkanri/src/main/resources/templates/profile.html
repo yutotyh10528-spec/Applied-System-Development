@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('個人情報変更')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<!--/* SCR-006 個人情報変更画面（電話番号・メールアドレス。パスワードは変更できない） */-->
+<main class="container narrow">
+    <h1 class="page-title">個人情報変更</h1>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+
+    <form class="card form-card js-processing" th:action="@{/profile}" method="post" novalidate>
+        <p class="kv"><span>ユーザー名：</span><strong th:text="${me.username}">user</strong>
+            <span class="note">（変更できません）</span></p><!--/* E-05 */-->
+
+        <fieldset class="group">
+            <legend>電話番号</legend>
+            <p class="original">元の値：<span th:text="${me.phoneDisplay}">未登録</span></p><!--/* E-03 */-->
+            <label for="phoneNumber">新しい値（任意）</label>
+            <input id="phoneNumber" name="phoneNumber" type="tel" maxlength="13" inputmode="tel"
+                   placeholder="例: 090-1234-5678" autocomplete="tel"
+                   th:value="${form.phoneNumber}" th:classappend="${errors['phoneNumber'] != null} ? 'is-invalid'"><!--/* E-01 */-->
+            <p class="field-error" th:if="${errors['phoneNumber'] != null}" th:text="${errors['phoneNumber']}"></p>
+            <p class="hint">数字10〜11桁（ハイフンは入力しても保存時に除きます）。空にすると未登録になります。</p>
+        </fieldset>
+
+        <fieldset class="group">
+            <legend>メールアドレス</legend>
+            <p class="original">元の値：<span th:text="${me.emailDisplay}">未登録</span></p><!--/* E-03 */-->
+            <label for="email">新しい値（任意）</label>
+            <input id="email" name="email" type="email" maxlength="254" placeholder="例: taro@example.com"
+                   autocomplete="email" th:value="${form.email}"
+                   th:classappend="${errors['email'] != null} ? 'is-invalid'"><!--/* E-02 */-->
+            <p class="field-error" th:if="${errors['email'] != null}" th:text="${errors['email']}"></p>
+            <p class="hint">空にすると未登録になります。パスワードの再設定には使いません。</p>
+        </fieldset>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">保存</button><!--/* E-04 */-->
+            <a class="btn btn-secondary" th:href="@{/attendance/records}">キャンセル</a><!--/* E-06 */-->
+        </div>
+    </form>
+</main>
+</body>
+</html>

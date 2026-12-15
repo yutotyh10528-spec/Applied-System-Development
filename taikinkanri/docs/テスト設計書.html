@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>WEB勤怠管理システム テスト設計書 v1.0</title>
+<style>
+@page { size: A4 landscape; margin: 13mm 12mm 14mm 12mm;
+  @top-right { content: "WEB勤怠管理システム テスト設計書 v1.0"; font-size: 8pt; color: #64748b; }
+  @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; color: #64748b; } }
+@page :first { @top-right { content: none; } @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font-family: "Yu Gothic", "YuGothic", "Meiryo", sans-serif; font-size: 9pt; color: #1f2937; line-height: 1.5; margin: 0; }
+h1 { font-size: 16pt; color: #1d3557; border-bottom: 3px solid #1d3557; padding-bottom: 4px; margin: 0 0 10px; break-after: avoid; }
+h2 { font-size: 12.5pt; color: #1d3557; border-left: 6px solid #1d3557; padding-left: 8px; margin: 16px 0 8px; break-after: avoid; }
+h3 { font-size: 10.5pt; color: #1d3557; margin: 12px 0 2px; break-after: avoid; }
+p { margin: 4px 0; }
+.page { break-before: page; }
+.meta { font-size: 8pt; color: #475569; margin: 0 0 4px; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 8pt; background: #f1f5f9; padding: 0 3px; border-radius: 3px; }
+table.grid { width: 100%; border-collapse: collapse; margin: 4px 0 8px; table-layout: fixed; }
+table.grid th, table.grid td { border: 1px solid #94a3b8; padding: 3px 5px; vertical-align: top; word-break: break-word; }
+table.grid th { background: #e2e8f0; color: #1d3557; font-weight: 700; text-align: left; }
+table.grid thead { display: table-header-group; }
+table.grid tr { break-inside: avoid; }
+td.id { font-family: Consolas, monospace; font-weight: 700; white-space: nowrap; color: #1d3557; }
+td.c { text-align: center; }
+td.ref { font-size: 8pt; }
+td.auto { font-family: Consolas, monospace; font-size: 7.5pt; color: #334155; }
+td.blank { background: #fff; }
+td.vp { font-size: 8pt; white-space: nowrap; }
+.vp-正常系 { color: #1e6b34; } .vp-異常系 { color: #9b1c1c; } .vp-境界値 { color: #92400e; } .vp-同値分割 { color: #1d3c78; }
+table.ut { font-size: 8pt; }
+col.c-id { width: 5.6%; } col.c-target { width: 11%; } col.c-vp { width: 5.4%; } col.c-pre { width: 12.5%; } col.c-in { width: 14.5%; }
+col.c-exp { width: 21%; } col.c-ref { width: 6.5%; } col.c-auto { width: 10.5%; } col.c-res { width: 4.5%; } col.c-date { width: 4.5%; } col.c-who { width: 4%; }
+section.ut-group.keep { break-inside: avoid; }
+section.it { break-inside: avoid; margin: 0 0 12px; }
+table.it-head { margin-bottom: 0; }
+table.it-head th { width: 9%; } table.it-head th.hid { font-family: Consolas, monospace; font-size: 10pt; background: #1d3557; color: #fff; }
+table.it-head td.hname { font-weight: 700; font-size: 10pt; color: #1d3557; } table.it-head th.narrow { width: 9%; }
+table.it-steps { margin: 0; } col.c-no { width: 5%; } col.c-op { width: 30%; } col.c-scr { width: 36%; } col.c-db { width: 29%; }
+td.no { text-align: center; font-weight: 700; }
+table.it-foot { margin-top: 0; } table.it-foot th { width: 6%; } table.it-foot td { width: 12%; } table.it-foot td.wide { width: 34%; }
+.cb { font-size: 10pt; }
+.cover { height: 180mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .sys { font-size: 13pt; color: #475569; margin: 0; }
+.cover h1 { font-size: 30pt; border: none; margin: 4px 0 16px; padding: 0; }
+.cover table { width: 60%; font-size: 10pt; }
+.cover .note { margin-top: 18px; font-size: 9pt; color: #475569; }
+.flow { display: flex; gap: 8px; margin: 6px 0 10px; }
+.flow div { flex: 1; border: 1px solid #94a3b8; border-radius: 6px; padding: 6px 8px; background: #f8fafc; }
+.flow b { color: #1d3557; display: block; margin-bottom: 2px; }
+.check td.cbx { width: 4%; text-align: center; font-size: 11pt; }
+.small { font-size: 8pt; color: #475569; }
+ul { margin: 2px 0 6px 18px; padding: 0; } li { margin: 1px 0; }
+</style></head><body>
+
+<!-- 表紙 -->
+<div class="cover">
+<p class="sys">WEB勤怠管理システム</p>
+<h1>テスト設計書（単体テスト・結合テスト）</h1>
+<table class="grid"><tbody>
+<tr><th>版</th><td>v1.0</td></tr>
+<tr><th>作成日</th><td>2026年12月7日</td></tr>
+<tr><th>担当</th><td>SZO・YKH・NAH</td></tr>
+<tr><th>状態</th><td>チームレビュー前</td></tr>
+<tr><th>元にした設計書</th><td>詳細設計書 v2.3（11. 単体・結合テスト仕様）、基本設計書 v2.3（10.2 テスト方針・10.3 結合テスト項目）</td></tr>
+<tr><th>作り方の手本</th><td>「単体テスト・結合テスト テスト設計書の作り方」</td></tr>
+</tbody></table>
+<p class="note">単体テスト 66 ケース（UT-001〜UT-066）、結合テスト 25 シナリオ（IT-001〜IT-025）。<br>詳細設計書のテストケース T-01〜T-61 と結合テスト項目 I-01〜I-08 は、すべて本書のケースに対応させている（6.2）。</p>
+</div>
+
+<!-- 1 -->
+<div class="page">
+<h1>1. 文書の位置づけ</h1>
+<p>本書は、WEB勤怠管理システムの単体テストと結合テストの設計書である。手本「テスト設計書の作り方」の手順に従い、<b>単体テストは詳細設計書から、結合テストは基本設計書から</b>ケースを導いた。テストIDで設計書とケースを結び、漏れを防ぐ。</p>
+<h2>1.1 設計書とテストの対応</h2>
+<table class="grid"><thead><tr><th style="width:16%">設計書</th><th style="width:22%">内容</th><th style="width:14%">テスト</th><th>確認すること</th></tr></thead><tbody>
+<tr><td>要求定義書</td><td>業務の要件と機能一覧</td><td>受入テスト</td><td>本書の対象外。要件を満たすかを利用者の目で確認する（デモ前点検）</td></tr>
+<tr><td>基本設計書 v2.3</td><td>画面・機能・DB・画面遷移</td><td><b>結合テスト</b>（5章）</td><td>部品をつないでも、画面から DB まで通しで動くか</td></tr>
+<tr><td>詳細設計書 v2.3</td><td>クラス・メソッド・入出力・例外</td><td><b>単体テスト</b>（4章）</td><td>クラス・メソッド単体が、仕様どおり動くか</td></tr>
+</tbody></table>
+<p class="small">小規模な開発のため、システムテストは結合テストに含める（性能 IT-007、VM での動作 IT-008）。</p>
+<h2>1.2 単体テストと結合テストの違い</h2>
+<table class="grid"><thead><tr><th style="width:16%">項目</th><th>単体テスト</th><th>結合テスト</th></tr></thead><tbody>
+<tr><td>目的</td><td>部品が仕様どおりに動くか</td><td>部品をつないでも動くか</td></tr>
+<tr><td>対象</td><td>Service・計算・初期化などのクラスとメソッド</td><td>画面・API・DB をまたぐ処理の流れ（シナリオ）</td></tr>
+<tr><td>元にする設計書</td><td>詳細設計書（4. クラス、5. 処理フロー、6. エラー処理、7. エラーコード）</td><td>基本設計書（3. 画面一覧、4. 画面遷移、6. 認証・権限）、詳細設計書 8. セキュリティ</td></tr>
+<tr><td>依存先</td><td>DB は<b>実物の PostgreSQL（テスト用の組み込み PostgreSQL 17）</b>を使う。行ロック・部分一意制約・楽観ロックなど、DB の動きが仕様そのものだから（基本設計 10.2「DB を使うテストは PostgreSQL で実施」）。時刻はテスト用の時計に差し替える</td><td>実物（PostgreSQL・Spring Security・Thymeleaf）を使う</td></tr>
+<tr><td>主な道具</td><td>JUnit 6、Spring Boot Test</td><td>Spring Boot Test + MockMvc、ブラウザ（Chrome／Edge）、JMeter</td></tr>
+</tbody></table>
+<h2>1.3 テストIDの付け方</h2>
+<ul>
+<li><b>UT-001〜</b>: 単体テストのケース（1行1ケース）。<b>IT-001〜</b>: 結合テストのシナリオ（手順つき）</li>
+<li>「設計書の参照」に詳細設計書のテストID（T-xx・I-xx）や章番号・画面項目IDを書き、設計書から追跡できるようにする（6章）</li>
+<li>結果・日付・担当は実施後に記入する。自動テストのケースは、実行した日付と結果を記入する</li>
+</ul>
+</div>
+
+<!-- 2 -->
+<div class="page">
+<h1>2. テスト方針</h1>
+<h2>2.1 ケースを出す4つの観点</h2>
+<table class="grid"><thead><tr><th style="width:12%">観点</th><th style="width:38%">内容</th><th>本システムでの例</th></tr></thead><tbody>
+<tr><td class="vp-正常系"><b>正常系</b></td><td>仕様どおりの入力で、期待する結果が返る</td><td>勤務地 = 在宅で出勤すると当日の勤怠が作られる（UT-006）</td></tr>
+<tr><td class="vp-異常系"><b>異常系</b></td><td>不正な入力や状態で、例外やエラーになる</td><td>休憩中に退勤すると E-ATT-004（UT-015）、権限のない操作は 403（IT-009）</td></tr>
+<tr><td class="vp-境界値"><b>境界値</b></td><td>上限・下限の前後の値で、判定が切り替わる</td><td>退勤アラートの 21:59／22:00（UT-021・022）、部署の50名（UT-030）、退勤は翌日 12:00 まで（UT-047）、秒の切り捨て（UT-003）</td></tr>
+<tr><td class="vp-同値分割"><b>同値分割</b></td><td>同じ結果になる入力は、代表の1つに絞る</td><td>勤務地の4値以外は「自宅」で代表（UT-016）、名前行はローマ字の頭文字ごとに代表（UT-053）</td></tr>
+</tbody></table>
+<h2>2.2 合格基準と、不合格のとき</h2>
+<table class="grid"><thead><tr><th style="width:16%">レベル</th><th style="width:44%">合格基準</th><th>不合格のとき</th></tr></thead><tbody>
+<tr><td>単体テスト</td><td>全ケースが期待どおり。<code>mvnw test</code> が全件成功</td><td rowspan="3">9章の様式で不具合を記録し、修正後に<b>そのケースと関連するケースを再テスト</b>する。直したら自動テストを全件実行する</td></tr>
+<tr><td>結合テスト</td><td>全シナリオが期待どおり。権限違反は必ず拒否される（IT-009〜IT-013）</td></tr>
+<tr><td>負荷テスト</td><td>応答時間の p95 が 3秒以内、エラー率 0%（IT-007）</td></tr>
+</tbody></table>
+<h2>2.3 テストの順序</h2>
+<div class="flow">
+<div><b>① 単体テスト</b>UT-001〜UT-066。コードを変えるたびに自動で全件実行</div>
+<div><b>② 結合（段階1・2）</b>Service〜DB、Controller〜DB を自動テストで確認</div>
+<div><b>③ 結合（段階3）</b>開発用の環境でブラウザから通しで確認</div>
+<div><b>④ VM での確認</b>デプロイ後に IT-007・IT-008 を実施</div>
+</div>
+</div>
+
+<!-- 3 -->
+<div class="page">
+<h1>3. テスト環境・データ・実行方法</h1>
+<h2>3.1 環境</h2>
+<table class="grid"><thead><tr><th style="width:18%">区分</th><th style="width:41%">自動テスト（単体・結合の段階1・2）</th><th>手動テスト（結合の段階3）</th></tr></thead><tbody>
+<tr><td>実行環境</td><td>開発 PC（Windows）、JDK 25、Maven（mvnw）</td><td>開発 PC（scripts\dev-db.ps1・run-dev.ps1）、デプロイ後は VM（Ubuntu）</td></tr>
+<tr><td>フレームワーク</td><td>Spring Boot 4.1.2、JUnit 6、Spring Security Test、MockMvc</td><td>同左（アプリを起動して確認）</td></tr>
+<tr><td>DB</td><td>組み込みの PostgreSQL 17（テスト実行時に自動で起動。Docker 不要）</td><td>PostgreSQL（開発用は 5433 番、VM は 5432 番）</td></tr>
+<tr><td>ブラウザ</td><td>—</td><td>Chrome または Edge の最新版</td></tr>
+<tr><td>負荷テスト</td><td>—</td><td>JMeter（IT-007）</td></tr>
+</tbody></table>
+<h2>3.2 テストデータと時刻</h2>
+<ul>
+<li><b>自動テスト</b>: 起動時に部署10件を作成。各テストの前にユーザー・勤怠・休憩・変更ログを空にし、必要なユーザーをテストの中で作る。<b>現在時刻はテスト用の時計で 2026-11-19 09:00（JST）に固定</b>し、ケースに合わせて進める（21:59／22:00 など）</li>
+<li><b>手動テスト</b>: <code>run-dev.ps1 -Demo</code>（VM は demo プロファイル）で、各部署50名（計500名）と過去30日分の勤怠の仮データを使う。管理者は環境変数（ADMIN_USERNAME・ADMIN_PASSWORD）で作成した初期管理者</li>
+<li>パスワードなどのテスト用の値は、本番では使わない</li>
+</ul>
+<h2>3.3 実行方法と結果の記録</h2>
+<table class="grid"><thead><tr><th style="width:18%">テスト</th><th style="width:41%">実行方法</th><th>結果の確認・記録</th></tr></thead><tbody>
+<tr><td>自動テスト</td><td>プロジェクトのフォルダーで <code>.\mvnw.cmd test</code></td><td>最後に「Tests run: 件数, Failures: 0, Errors: 0」と「BUILD SUCCESS」。詳細は target\surefire-reports。結果欄に実行日と合否を記入</td></tr>
+<tr><td>手動テスト</td><td>README の手順で起動し、5章のシナリオの手順どおりに操作</td><td>画面は目視、DB は VS Code の PostgreSQL 拡張機能などで確認。シナリオの結果欄に記入</td></tr>
+</tbody></table>
+<h2>3.4 自動テストの実施状況（参考）</h2>
+<p>2026年12月7日 に全 87 件を実行し、失敗 0 件（実行環境: 開発 PC、JDK 25、組み込み PostgreSQL 17）。各ケースの結果欄への記入は、チームで実施日を決めて行う。</p>
+</div>
+
+<!-- 4 -->
+<div class="page">
+<h1>4. 単体テスト設計書</h1>
+<p>詳細設計書を元に、メソッド単位でケースを作る。手本の5つの手順（①対象を決める ②仕様を読み解く ③観点でケースを出す ④期待結果を決める ⑤レビューして固める）で作成した。</p>
+<h2>4.1 対象の一覧</h2>
+<table class="grid"><thead><tr><th style="width:46%">対象（クラス）</th><th style="width:28%">元にした設計書</th><th style="width:16%">テストID</th><th style="width:10%">ケース数</th></tr></thead><tbody>
+<tr><td>WorkingTimeCalculator（実労働時間・総休憩時間の算出）</td><td>詳細設計 4.1・決定 #17、FN-19</td><td class="c">UT-001〜UT-005</td><td class="c">5</td></tr>
+<tr><td>AttendanceService（出勤・退勤・休憩・勤務地）</td><td>詳細設計 F-02〜F-04、C-01〜C-03</td><td class="c">UT-006〜UT-020</td><td class="c">15</td></tr>
+<tr><td>AlertService（退勤アラート）</td><td>詳細設計 F-09・F-10、B-01〜B-07</td><td class="c">UT-021〜UT-027</td><td class="c">7</td></tr>
+<tr><td>UserService・UserInputValidator（ユーザー管理）</td><td>詳細設計 F-06〜F-08、C-05</td><td class="c">UT-028〜UT-041</td><td class="c">14</td></tr>
+<tr><td>AttendanceAdminService（管理者による勤怠の編集）</td><td>詳細設計 F-05、C-04</td><td class="c">UT-042〜UT-049</td><td class="c">8</td></tr>
+<tr><td>AttendanceQueryService（一覧・集計）</td><td>詳細設計 C-08、SCR-007・SCR-009</td><td class="c">UT-050〜UT-054</td><td class="c">5</td></tr>
+<tr><td>ログイン・セッション（CustomUserDetailsService、LoginFailureHandler、LoginAttemptService、SessionExpiryService）</td><td>詳細設計 F-01、S-02〜S-04・S-14</td><td class="c">UT-055〜UT-061</td><td class="c">7</td></tr>
+<tr><td>DataInitializer・PasswordHashTool（起動時の初期化・緊急復旧ツール）</td><td>詳細設計 B-09、S-17、基本設計 10.4・10.7</td><td class="c">UT-062〜UT-066</td><td class="c">5</td></tr>
+<tr><th colspan="3" style="text-align:right">合計</th><th class="c">66</th></tr>
+</tbody></table>
+<h2>4.2 テストケース</h2>
+<section class="ut-group keep"><h3>WorkingTimeCalculator（実労働時間・総休憩時間の算出）</h3>
+<p class="meta">設計書: 詳細設計 4.1・決定 #17、FN-19　／　自動テスト: <code>WorkingTimeCalculatorTest</code></p>
+<table class="grid ut"><colgroup><col class="c-id"><col class="c-target"><col class="c-vp"><col class="c-pre"><col class="c-in"><col class="c-exp"><col class="c-ref"><col class="c-auto"><col class="c-res"><col class="c-date"><col class="c-who"></colgroup>
+<thead><tr><th>テストID</th><th>対象</th><th>観点</th><th>前提条件</th><th>入力値</th><th>期待結果</th><th>設計書の参照</th><th>自動テスト</th><th>結果</th><th>日付</th><th>担当</th></tr></thead>
+<tbody><tr><td class="id">UT-001</td><td>calculate</td><td class="vp vp-正常系">正常系</td><td>—</td><td>出勤 9:00、退勤 18:00、休憩 12:00〜13:00</td><td>実労働 480分、総休憩 60分</td><td class="ref">T-16</td><td class="auto">t16</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-002</td><td>calculate</td><td class="vp vp-正常系">正常系</td><td>—</td><td>出勤 9:00、退勤 18:00、休憩 12:00〜12:30・15:00〜15:20</td><td>実労働 490分（540−50）、総休憩 50分</td><td class="ref">T-17</td><td class="auto">t17</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-003</td><td>calculate</td><td class="vp vp-境界値">境界値</td><td>秒の端数がある</td><td>出勤 09:00:59、退勤 18:00:30、休憩 12:00:10〜13:00:50</td><td>区間の合計秒から分未満を切り捨てる。実労働 478分（28,731秒）、総休憩 60分（3,640秒）</td><td class="ref">T-18</td><td class="auto">t18</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-004</td><td>calculate</td><td class="vp vp-正常系">正常系</td><td>未退勤・休憩中</td><td>出勤 9:00、休憩 12:00〜（終了なし）、現在 12:45:30</td><td>実労働は null（画面は「勤務中」）、総休憩 45分（現在時刻までを数える）</td><td class="ref">4.1・基本設計 9.3</td><td class="auto">openAttendance</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-005</td><td>calculate</td><td class="vp vp-境界値">境界値</td><td>日付をまたぐ夜勤</td><td>10/1 22:00 〜 10/2 06:30、休憩なし</td><td>実労働 510分、総休憩 0分</td><td class="ref">決定 #11</td><td class="auto">nightShift</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></section>
+<section class="ut-group"><h3>AttendanceService（出勤・退勤・休憩・勤務地）</h3>
+<p class="meta">設計書: 詳細設計 F-02〜F-04、C-01〜C-03　／　自動テスト: <code>AttendanceServiceTest</code><br>共通の前提: 一般ユーザー taro（開発部）、現在時刻 2026-11-19 09:00（JST）</p>
+<table class="grid ut"><colgroup><col class="c-id"><col class="c-target"><col class="c-vp"><col class="c-pre"><col class="c-in"><col class="c-exp"><col class="c-ref"><col class="c-auto"><col class="c-res"><col class="c-date"><col class="c-who"></colgroup>
+<thead><tr><th>テストID</th><th>対象</th><th>観点</th><th>前提条件</th><th>入力値</th><th>期待結果</th><th>設計書の参照</th><th>自動テスト</th><th>結果</th><th>日付</th><th>担当</th></tr></thead>
+<tbody><tr><td class="id">UT-006</td><td>clockIn</td><td class="vp vp-正常系">正常系</td><td>本日の勤怠なし、未退勤の勤務なし</td><td>勤務地 = 在宅</td><td>当日の勤怠が作られ、勤務地 = 在宅、出勤日時 = 現在時刻。戻り値「出勤を記録しました（9:00）」</td><td class="ref">T-06</td><td class="auto">t06_clockIn</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-007</td><td>clockIn</td><td class="vp vp-異常系">異常系</td><td>本日の勤怠が退勤済み</td><td>出勤</td><td>E-ATT-001。勤怠の行は増えない</td><td class="ref">T-07</td><td class="auto">t07_duplicateClockIn</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-008</td><td>clockIn</td><td class="vp vp-異常系">異常系</td><td>前日の勤務に退勤がない</td><td>出勤</td><td>E-ATT-002。新しい行は作られない</td><td class="ref">T-08</td><td class="auto">t08_openPreviousDay</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-009</td><td>clockOut</td><td class="vp vp-正常系">正常系</td><td>勤務中（9時間経過）</td><td>退勤</td><td>退勤日時 = 現在時刻</td><td class="ref">T-09</td><td class="auto">t09_clockOut</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-010</td><td>clockOut</td><td class="vp vp-異常系">異常系</td><td>未出勤</td><td>退勤</td><td>E-ATT-003</td><td class="ref">T-10</td><td class="auto">t10_clockOutWithoutClockIn</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-011</td><td>breakStart</td><td class="vp vp-正常系">正常系</td><td>勤務中</td><td>休憩開始</td><td>休憩の行が作られ、休憩終了日時は NULL</td><td class="ref">T-11</td><td class="auto">t11_breakStart</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-012</td><td>breakStart</td><td class="vp vp-異常系">異常系</td><td>休憩中</td><td>休憩開始（二重）</td><td>E-ATT-004「休憩中です」。休憩は1件のまま</td><td class="ref">T-12</td><td class="auto">t12_doubleBreakStart</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-013</td><td>breakEnd</td><td class="vp vp-正常系">正常系</td><td>休憩中（1時間経過）</td><td>休憩終了</td><td>休憩終了日時 = 現在時刻</td><td class="ref">T-13</td><td class="auto">t13_breakEnd</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-014</td><td>breakEnd</td><td class="vp vp-異常系">異常系</td><td>勤務中（休憩していない）</td><td>休憩終了</td><td>E-ATT-004「休憩中ではありません」</td><td class="ref">T-14</td><td class="auto">t14_breakEndWithoutBreak</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-015</td><td>clockOut</td><td class="vp vp-異常系">異常系</td><td>休憩中</td><td>退勤</td><td>E-ATT-004「休憩を終了してから退勤してください」</td><td class="ref">T-15</td><td class="auto">t15_clockOutDuringBreak</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-016</td><td>clockIn・changeLocation</td><td class="vp vp-同値分割">同値分割</td><td>（勤務地の変更は勤務中）</td><td>勤務地 = 自宅（4値以外）</td><td>E-VAL-002。値は保存されない</td><td class="ref">T-19</td><td class="auto">t19_invalidLocation</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-017</td><td>changeLocation</td><td class="vp vp-異常系">異常系</td><td>前日の勤怠（退勤済み）だけがある</td><td>勤務地 = 本社</td><td>E-ATT-007</td><td class="ref">T-20</td><td class="auto">t20_locationOtherDay</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-018</td><td>changeLocation</td><td class="vp vp-正常系">正常系</td><td>当日の勤務中</td><td>勤務地 = 出張</td><td>勤務地が出張に変わる</td><td class="ref">API-11</td><td class="auto">changeLocation</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-019</td><td>status（AttendanceQueryService）</td><td class="vp vp-正常系">正常系</td><td>—</td><td>出勤 → 休憩開始 → 休憩終了 → 退勤を順に実行し、そのつど状態を取得</td><td>状態が 未出勤 → 勤務中 → 休憩中 → 勤務中 → 退勤済 と変わる。日時は ISO-8601（+09:00）</td><td class="ref">A-08・API-06</td><td class="auto">statusTransitions</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-020</td><td>clockIn・clockOut</td><td class="vp vp-境界値">境界値</td><td>前日 22:00 に出勤</td><td>翌日 02:00 に状態を取得し、退勤</td><td>状態 = 勤務中（勤務日は前日）。退勤できる</td><td class="ref">決定 #11</td><td class="auto">nightShift</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></section>
+<section class="ut-group keep"><h3>AlertService（退勤アラート）</h3>
+<p class="meta">設計書: 詳細設計 F-09・F-10、B-01〜B-07　／　自動テスト: <code>AlertServiceTest</code></p>
+<table class="grid ut"><colgroup><col class="c-id"><col class="c-target"><col class="c-vp"><col class="c-pre"><col class="c-in"><col class="c-exp"><col class="c-ref"><col class="c-auto"><col class="c-res"><col class="c-date"><col class="c-who"></colgroup>
+<thead><tr><th>テストID</th><th>対象</th><th>観点</th><th>前提条件</th><th>入力値</th><th>期待結果</th><th>設計書の参照</th><th>自動テスト</th><th>結果</th><th>日付</th><th>担当</th></tr></thead>
+<tbody><tr><td class="id">UT-021</td><td>flagPendingAlerts</td><td class="vp vp-境界値">境界値</td><td>今日出勤して未退勤</td><td>21:59 に定期処理を実行</td><td>対象外（待ちフラグは立たない）</td><td class="ref">T-21</td><td class="auto">t21_beforeAlertTime</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-022</td><td>flagPendingAlerts</td><td class="vp vp-境界値">境界値</td><td>同上</td><td>22:00 に定期処理を実行</td><td>待ちフラグ = true、最終発生日時 = 現在時刻。状態の取得で alertVoice = true</td><td class="ref">T-22</td><td class="auto">t22_atAlertTime</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-023</td><td>flagPendingAlerts</td><td class="vp vp-正常系">正常系</td><td>UT-022 の直後</td><td>5分後に再実行（前回から30分未満）</td><td>待ちフラグ・最終発生日時は変わらない（冪等）</td><td class="ref">T-23</td><td class="auto">t23_idempotent</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-024</td><td>flagPendingAlerts</td><td class="vp vp-正常系">正常系</td><td>前日の勤務が未退勤</td><td>翌日 10:00 に実行</td><td>対象になる（勤務日が今日より前）</td><td class="ref">T-24</td><td class="auto">t24_previousDay</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-025</td><td>flagPendingAlerts</td><td class="vp vp-境界値">境界値</td><td>UT-022 の後に確認（API-12）済み</td><td>30分後に実行</td><td>待ちフラグが再び true、最終発生日時が更新される</td><td class="ref">T-25</td><td class="auto">t25_renotify</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-026</td><td>acknowledge</td><td class="vp vp-正常系">正常系</td><td>待ちフラグ = true</td><td>確認（API-12）</td><td>待ちフラグ = false、alertVoice = false</td><td class="ref">T-26</td><td class="auto">t26_acknowledge</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-027</td><td>flagPendingAlerts</td><td class="vp vp-異常系">異常系</td><td>退勤済みの勤務／削除済みユーザーの未退勤</td><td>23:00 に実行</td><td>どちらも対象外</td><td class="ref">B-02・B-06</td><td class="auto">finishedAndDeletedAreExcluded</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></section>
+<section class="ut-group"><h3>UserService・UserInputValidator（ユーザー管理）</h3>
+<p class="meta">設計書: 詳細設計 F-06〜F-08、C-05　／　自動テスト: <code>UserServiceTest</code></p>
+<table class="grid ut"><colgroup><col class="c-id"><col class="c-target"><col class="c-vp"><col class="c-pre"><col class="c-in"><col class="c-exp"><col class="c-ref"><col class="c-auto"><col class="c-res"><col class="c-date"><col class="c-who"></colgroup>
+<thead><tr><th>テストID</th><th>対象</th><th>観点</th><th>前提条件</th><th>入力値</th><th>期待結果</th><th>設計書の参照</th><th>自動テスト</th><th>結果</th><th>日付</th><th>担当</th></tr></thead>
+<tbody><tr><td class="id">UT-028</td><td>createUser</td><td class="vp vp-正常系">正常系</td><td>対象のユーザーなし</td><td>password = Abcd1234</td><td>password_hash は BCrypt（$2a$10$）で保存され、平文を含まない</td><td class="ref">T-01</td><td class="auto">t01_bcrypt</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-029</td><td>createUser</td><td class="vp vp-異常系">異常系</td><td>taro が存在</td><td>同じユーザー名で登録</td><td>E-USR-001。行は増えない</td><td class="ref">T-27</td><td class="auto">t27_duplicate</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-030</td><td>createUser</td><td class="vp vp-境界値">境界値</td><td>開発部の所属が50名</td><td>開発部に登録</td><td>E-USR-004</td><td class="ref">T-28</td><td class="auto">t28_capacity</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-031</td><td>createUser</td><td class="vp vp-異常系">異常系</td><td>—</td><td>password = abcdefgh（英字のみ）</td><td>E-VAL-002</td><td class="ref">T-29</td><td class="auto">t29_passwordRule</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-032</td><td>createUser</td><td class="vp vp-境界値">境界値</td><td>—</td><td>ユーザー名「ab」（2文字）／再確認の不一致／パスワード74文字</td><td>username の入力エラー／「パスワードが一致しません」／E-VAL-003</td><td class="ref">N-01・N-04</td><td class="auto">inputValidation</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-033</td><td>deleteUser</td><td class="vp vp-異常系">異常系</td><td>管理者 A がログイン中</td><td>A 自身を削除</td><td>E-USR-002</td><td class="ref">T-30</td><td class="auto">t30_deleteSelf</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-034</td><td>updateUser・deleteUser</td><td class="vp vp-異常系">異常系</td><td>管理者は A の1名だけ</td><td>A を一般ユーザーに変更／A を削除</td><td>E-USR-003。権限は管理者のまま</td><td class="ref">T-31</td><td class="auto">t31_lastAdmin</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-035</td><td>updateUser・deleteUser</td><td class="vp vp-正常系">正常系</td><td>管理者が2名</td><td>片方を一般に変更し、その後削除</td><td>変更でき、論理削除（deleted_at）される。削除済みの再削除は E-USR-006</td><td class="ref">F-07・決定 #10</td><td class="auto">deleteAndDemoteWithTwoAdmins</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-036</td><td>updateUser・deleteUser</td><td class="vp vp-異常系">異常系</td><td>別の更新で版（version）が進んでいる</td><td>古い版で保存／削除</td><td>E-USR-005</td><td class="ref">C-05</td><td class="auto">versionMismatch</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-037</td><td>createUser</td><td class="vp vp-正常系">正常系</td><td>—</td><td>電話番号・メールアドレスなしで登録</td><td>登録できる（連絡先は任意。E-VAL-001 は出ない）</td><td class="ref">T-46</td><td class="auto">t46_contactOptional</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-038</td><td>setPassword</td><td class="vp vp-異常系">異常系</td><td>—</td><td>abc12345／abc12346（不一致）、abcdefgh（英字のみ）</td><td>E-VAL-002。パスワードは変わらない</td><td class="ref">T-52</td><td class="auto">t52_passwordValidation</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-039</td><td>setPassword</td><td class="vp vp-正常系">正常系</td><td>失敗回数3・ロック中</td><td>新しいパスワードを設定</td><td>locked_until = NULL、失敗回数 0、BCrypt で保存</td><td class="ref">T-53・T-54</td><td class="auto">t53_unlock</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-040</td><td>updateProfile</td><td class="vp vp-正常系異常系">正常系・異常系</td><td>—</td><td>「０９０-１２３４-５６７８」「 taro@example.com 」／「123」／「not-an-email」／両方空</td><td>09012345678 と前後の空白を除いたメールで保存／E-VAL-002／E-VAL-002／未登録（NULL）に戻る</td><td class="ref">E-01・E-02</td><td class="auto">updateProfile</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-041</td><td>updateUser</td><td class="vp vp-境界値">境界値</td><td>営業部の所属が50名</td><td>開発部 → 営業部へ移動</td><td>E-USR-004</td><td class="ref">N-05・UE-02</td><td class="auto">moveToFullDepartment</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></section>
+<section class="ut-group keep"><h3>AttendanceAdminService（管理者による勤怠の編集）</h3>
+<p class="meta">設計書: 詳細設計 F-05、C-04　／　自動テスト: <code>AttendanceAdminServiceTest</code><br>共通の前提: 10/1 に 9:00〜18:00、休憩 12:00〜13:00、勤務地 = 本社 の勤怠がある</p>
+<table class="grid ut"><colgroup><col class="c-id"><col class="c-target"><col class="c-vp"><col class="c-pre"><col class="c-in"><col class="c-exp"><col class="c-ref"><col class="c-auto"><col class="c-res"><col class="c-date"><col class="c-who"></colgroup>
+<thead><tr><th>テストID</th><th>対象</th><th>観点</th><th>前提条件</th><th>入力値</th><th>期待結果</th><th>設計書の参照</th><th>自動テスト</th><th>結果</th><th>日付</th><th>担当</th></tr></thead>
+<tbody><tr><td class="id">UT-042</td><td>update</td><td class="vp vp-正常系">正常系</td><td>—</td><td>休憩 12:00〜12:30・15:00〜15:20、勤務地 = 在宅</td><td>実労働 490分・総休憩 50分、版が進む、休憩2件、変更ログ1件（変更前 = 本社、変更後 = 在宅）</td><td class="ref">F-05</td><td class="auto">update</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-043</td><td>update</td><td class="vp vp-異常系">異常系</td><td>—</td><td>退勤 8:00（出勤より前）</td><td>E-VAL-004。変更ログは作られない</td><td class="ref">T-33</td><td class="auto">t33_clockOutBeforeClockIn</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-044</td><td>update</td><td class="vp vp-異常系">異常系</td><td>—</td><td>休憩 8:00〜9:00（勤務時間外）</td><td>E-ATT-005</td><td class="ref">T-34</td><td class="auto">t34_breakOutsideWork</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-045</td><td>update</td><td class="vp vp-異常系">異常系</td><td>—</td><td>休憩 12:00〜13:00 と 12:30〜13:30（重複）</td><td>E-ATT-005</td><td class="ref">X-03</td><td class="auto">overlappingBreaks</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-046</td><td>update</td><td class="vp vp-異常系">異常系</td><td>1人目の管理者が保存済み</td><td>2人目が古い版で保存</td><td>E-ATT-006。2人目の変更は保存されない</td><td class="ref">T-35</td><td class="auto">t35_optimisticLock</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-047</td><td>update</td><td class="vp vp-境界値">境界値</td><td>—</td><td>退勤 = 翌日 12:00:01／出勤 = 翌日の日付／日時 = 「not-a-date」</td><td>E-VAL-004／E-VAL-002／E-VAL-002</td><td class="ref">X-01・X-02</td><td class="auto">dateRules</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-048</td><td>update</td><td class="vp vp-正常系">正常系</td><td>—</td><td>退勤を空、休憩 12:00〜（終了なし）</td><td>勤務中に戻る（実労働は null）</td><td class="ref">X-02</td><td class="auto">reopen</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-049</td><td>update</td><td class="vp vp-異常系">異常系</td><td>—</td><td>存在しない勤怠ID</td><td>E-ATT-008（404）</td><td class="ref">API-19</td><td class="auto">notFound</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></section>
+<section class="ut-group keep"><h3>AttendanceQueryService（一覧・集計）</h3>
+<p class="meta">設計書: 詳細設計 C-08、SCR-007・SCR-009　／　自動テスト: <code>AttendanceQueryServiceTest</code></p>
+<table class="grid ut"><colgroup><col class="c-id"><col class="c-target"><col class="c-vp"><col class="c-pre"><col class="c-in"><col class="c-exp"><col class="c-ref"><col class="c-auto"><col class="c-res"><col class="c-date"><col class="c-who"></colgroup>
+<thead><tr><th>テストID</th><th>対象</th><th>観点</th><th>前提条件</th><th>入力値</th><th>期待結果</th><th>設計書の参照</th><th>自動テスト</th><th>結果</th><th>日付</th><th>担当</th></tr></thead>
+<tbody><tr><td class="id">UT-050</td><td>departmentStatusForUser</td><td class="vp vp-正常系">正常系</td><td>開発部: taro・hanako・削除済みの gone、営業部: jiro。taro が在宅で出勤</td><td>taro として取得</td><td>hanako・taro だけ（名前順）。taro = 勤務中・在宅、hanako = 未出勤</td><td class="ref">T-36</td><td class="auto">t36_departmentList</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-051</td><td>monthlyRecords</td><td class="vp vp-正常系">正常系</td><td>当月に完了した勤務3日（各 9:00〜18:00、休憩1時間）と未退勤1日</td><td>2026年11月</td><td>月間総勤務時間 24:00、出勤日数 3日、総休憩 3:00。未退勤の日は「勤務中」</td><td class="ref">T-37</td><td class="auto">t37_monthlySummary</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-052</td><td>adminList</td><td class="vp vp-境界値">境界値</td><td>全社で120名</td><td>1ページ目／2ページ目／総務部（20名）の2ページ目</td><td>1〜50名・全3ページ／51〜100名／該当20名・範囲外のページは最後のページに寄せる</td><td class="ref">T-55・SA-07</td><td class="auto">t55_paging</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-053</td><td>adminList</td><td class="vp vp-同値分割">同値分割</td><td>akira・kenta・sato・taro・chiaki・123abc</td><td>名前行の件数、「た」で絞り込み</td><td>あ1・か1・さ1・た2・な0。「た」は chiaki と taro</td><td class="ref">SA-03</td><td class="auto">nameRows</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-054</td><td>adminList</td><td class="vp vp-正常系">正常系</td><td>管理者 admin、一般 taro（支社で出勤）</td><td>admin として取得</td><td>自分の行は削除不可。taro は労働時間「勤務中」、勤務地「支社」</td><td class="ref">SA-04・SA-05</td><td class="auto">adminRows</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></section>
+<section class="ut-group keep"><h3>ログイン・セッション（CustomUserDetailsService、LoginFailureHandler、LoginAttemptService、SessionExpiryService）</h3>
+<p class="meta">設計書: 詳細設計 F-01、S-02〜S-04・S-14　／　自動テスト: <code>WebIntegrationTest（MockMvc で実行）</code></p>
+<table class="grid ut"><colgroup><col class="c-id"><col class="c-target"><col class="c-vp"><col class="c-pre"><col class="c-in"><col class="c-exp"><col class="c-ref"><col class="c-auto"><col class="c-res"><col class="c-date"><col class="c-who"></colgroup>
+<thead><tr><th>テストID</th><th>対象</th><th>観点</th><th>前提条件</th><th>入力値</th><th>期待結果</th><th>設計書の参照</th><th>自動テスト</th><th>結果</th><th>日付</th><th>担当</th></tr></thead>
+<tbody><tr><td class="id">UT-055</td><td>認証</td><td class="vp vp-正常系">正常系</td><td>一般 taro が有効</td><td>正しいユーザー名・パスワード</td><td>ROLE_USER で認証。/home → 一般の打刻画面</td><td class="ref">T-02</td><td class="auto">t02_loginSuccess</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-056</td><td>認証失敗</td><td class="vp vp-異常系">異常系</td><td>—</td><td>誤ったパスワード</td><td>/login?error（E-AUTH-001）、失敗回数 +1</td><td class="ref">T-03</td><td class="auto">t03_loginFailure</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-057</td><td>ロック</td><td class="vp vp-境界値">境界値</td><td>失敗回数 4</td><td>誤ったパスワード → 正しいパスワード → 16分後に正しいパスワード</td><td>5回目でロック（/login?locked、E-AUTH-002）。ロック中は正しくても拒否。解除後は成功</td><td class="ref">T-04</td><td class="auto">t04_lock</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-058</td><td>認証</td><td class="vp vp-異常系">異常系</td><td>taro が論理削除済み</td><td>正しいユーザー名・パスワード</td><td>/login?error（削除の有無を区別しない）</td><td class="ref">T-05</td><td class="auto">t05_deletedUser</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-059</td><td>入力検証</td><td class="vp vp-異常系">異常系</td><td>—</td><td>ユーザー名が空／パスワードが空</td><td>/login?missing=username・password（E-VAL-001）。失敗回数は数えない</td><td class="ref">L-01・L-02</td><td class="auto">blankLogin</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-060</td><td>セッション失効</td><td class="vp vp-正常系">正常系</td><td>taro がログイン中</td><td>管理者が taro を管理者に変更</td><td>taro のセッションが失効し、次のアクセスで /login?expired</td><td class="ref">T-32</td><td class="auto">t32_sessionExpiredByRoleChange</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-061</td><td>セッション失効</td><td class="vp vp-正常系">正常系</td><td>taro がログイン中</td><td>管理者が taro のパスワードを設定</td><td>既存のセッションは API で 401（E-AUTH-003）。旧パスワードは拒否、新パスワードで成功</td><td class="ref">T-38</td><td class="auto">t38_passwordSetByAdmin</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></section>
+<section class="ut-group keep"><h3>DataInitializer・PasswordHashTool（起動時の初期化・緊急復旧ツール）</h3>
+<p class="meta">設計書: 詳細設計 B-09、S-17、基本設計 10.4・10.7　／　自動テスト: <code>DataInitializerTest／PasswordHashToolTest</code></p>
+<table class="grid ut"><colgroup><col class="c-id"><col class="c-target"><col class="c-vp"><col class="c-pre"><col class="c-in"><col class="c-exp"><col class="c-ref"><col class="c-auto"><col class="c-res"><col class="c-date"><col class="c-who"></colgroup>
+<thead><tr><th>テストID</th><th>対象</th><th>観点</th><th>前提条件</th><th>入力値</th><th>期待結果</th><th>設計書の参照</th><th>自動テスト</th><th>結果</th><th>日付</th><th>担当</th></tr></thead>
+<tbody><tr><td class="id">UT-062</td><td>initAdmin</td><td class="vp vp-正常系">正常系</td><td>管理者が0名</td><td>ADMIN_USERNAME = admin、ADMIN_PASSWORD = Admin1234 で2回起動</td><td>1回目だけ作成（BCrypt、部署 = 情報システム部）。管理者は1名のまま</td><td class="ref">T-48</td><td class="auto">t48_initialAdmin</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-063</td><td>initAdmin</td><td class="vp vp-異常系">異常系</td><td>管理者が0名</td><td>環境変数なし／ADMIN_PASSWORD = password（数字なし）</td><td>作成しない</td><td class="ref">S-17</td><td class="auto">noAdminWithoutValidEnvironment</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-064</td><td>initDepartments</td><td class="vp vp-正常系">正常系</td><td>部署が0件</td><td>2回起動</td><td>10部署を作成。2回目は0件（重複しない）</td><td class="ref">T-49</td><td class="auto">t49_departments</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-065</td><td>PasswordHashTool.run</td><td class="vp vp-正常系">正常系</td><td>—</td><td>Temp1234</td><td>BCrypt のハッシュだけを出力（平文は出力しない）</td><td class="ref">基本設計 10.7</td><td class="auto">hashes</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="id">UT-066</td><td>PasswordHashTool.run</td><td class="vp vp-異常系">異常系</td><td>—</td><td>password</td><td>出力せず、終了コード 1</td><td class="ref">基本設計 10.7</td><td class="auto">rejectsWeakPassword</td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr></tbody></table></section>
+</div>
+
+<!-- 5 -->
+<div class="page">
+<h1>5. 結合テスト設計書</h1>
+<p>基本設計書を元に、画面から DB までの流れでシナリオを作る。手本の5つの手順（①範囲と順序を決める ②基本設計書から流れを拾う ③シナリオを作る ④データと環境を決める ⑤期待結果と確認方法を書く）で作成した。期待結果は<b>画面の表示と DB の値の両方</b>で書く。</p>
+<h2>5.1 結合の範囲と順序</h2>
+<table class="grid"><thead><tr><th style="width:8%">段階</th><th style="width:22%">つなぐ範囲</th><th style="width:36%">確認すること</th><th>道具</th></tr></thead><tbody>
+<tr><td class="c">1</td><td>Service 〜 DB</td><td>検索・保存・定期処理が実際の DB で動く</td><td>Spring Boot Test（自動）</td></tr>
+<tr><td class="c">2</td><td>Controller 〜 DB</td><td>リクエストから DB の更新・画面の生成まで通る。認証・権限・CSRF</td><td>MockMvc（自動）</td></tr>
+<tr><td class="c">3</td><td>画面 〜 DB の通し</td><td>利用者の操作どおりに動く。音声・ダイアログ・自動更新など JavaScript の動き</td><td>ブラウザ、JMeter（手動）</td></tr>
+</tbody></table>
+<h2>5.2 シナリオの一覧</h2>
+<table class="grid"><thead><tr><th style="width:7%">ケースID</th><th style="width:30%">シナリオ名</th><th style="width:33%">元の設計書</th><th style="width:6%">段階</th><th>実施方法</th></tr></thead><tbody>
+<tr><td class="id">IT-001</td><td>一般ユーザーの出勤から退勤まで</td><td>I-01、FN-01・03〜06・08、SCR-001・004・005、API-02・06〜10・13</td><td class="c">3</td><td>手動（一部自動: punchApis）</td></tr>
+<tr><td class="id">IT-002</td><td>管理者が複数の休憩を登録し、月間合計を確かめる</td><td>I-02、FN-17〜19、SCR-009・010・013、API-18・19</td><td class="c">3</td><td>手動（一部自動: adminAttendanceApi）</td></tr>
+<tr><td class="id">IT-003</td><td>退勤アラートの対象（22:00 の前後・前日の未退勤）</td><td>I-03、FN-12、B-02・B-03</td><td class="c">1</td><td>自動（AlertServiceTest）＋手動</td></tr>
+<tr><td class="id">IT-004</td><td>音声通知が鳴り、確認すると止まる</td><td>I-04・T-56・T-57、A-09・A-12・A-13、API-06・12</td><td class="c">3</td><td>手動（ブラウザ）</td></tr>
+<tr><td class="id">IT-005</td><td>管理者の編集が一般ユーザーの記録に反映される</td><td>I-05、FN-08・18、SCR-005・013</td><td class="c">3</td><td>手動</td></tr>
+<tr><td class="id">IT-006</td><td>ユーザーを削除すると、ログインできず一覧からも消える</td><td>I-06・T-59、FN-15、SA-05・SA-09、API-24</td><td class="c">3</td><td>自動（userManagementFlow）＋手動（ダイアログ）</td></tr>
+<tr><td class="id">IT-007</td><td>負荷試験（500ユーザー相当）</td><td>I-07、NFR-01・NFR-02</td><td class="c">3</td><td>手動（JMeter）</td></tr>
+<tr><td class="id">IT-008</td><td>VM へのデプロイ後に HTTPS で表示できる</td><td>I-08・T-50、S-11、TR-07</td><td class="c">3</td><td>手動（docs/deploy.md の 12 章）</td></tr>
+<tr><td class="id">IT-009</td><td>権限のない操作は拒否される</td><td>T-39・T-51、S-05、E-AUTH-004</td><td class="c">2</td><td>自動（t39_forbidden、t51_passwordByUser）</td></tr>
+<tr><td class="id">IT-010</td><td>未ログインでは保護された画面・API を使えない</td><td>T-40、S-05、E-AUTH-003</td><td class="c">2</td><td>自動（t40_unauthenticated）</td></tr>
+<tr><td class="id">IT-011</td><td>CSRF トークンのない更新は拒否される</td><td>T-41、S-07</td><td class="c">2</td><td>自動（t41_csrf）</td></tr>
+<tr><td class="id">IT-012</td><td>スクリプトを含むユーザー名は文字として表示される</td><td>T-42、S-08</td><td class="c">2</td><td>自動（t42_xss）</td></tr>
+<tr><td class="id">IT-013</td><td>名前行の指定は SQL として解釈されない</td><td>T-43、S-09</td><td class="c">2</td><td>自動（t43_sqlInjection）</td></tr>
+<tr><td class="id">IT-014</td><td>エラー時はエラーページで、詳細は出さない</td><td>T-44、S-12、SCR-014、E-SYS-001</td><td class="c">2・3</td><td>自動（t44_errorPage）＋手動</td></tr>
+<tr><td class="id">IT-015</td><td>変更した連絡先が部署内一覧に表示される</td><td>T-45、FN-09・10、SCR-006・007、API-15・16</td><td class="c">3</td><td>手動（一部自動: profileSave）</td></tr>
+<tr><td class="id">IT-016</td><td>パスワードは管理者だけが設定できる</td><td>T-47、決定 #19・#20、SCR-003・006</td><td class="c">2</td><td>自動（t47_noPasswordChange、userScreens）</td></tr>
+<tr><td class="id">IT-017</td><td>社員全員の一覧のページ送りと絞り込み</td><td>T-55、SA-01〜SA-08、API-17</td><td class="c">3</td><td>手動（一部自動: t55_paging）</td></tr>
+<tr><td class="id">IT-018</td><td>セッション切れの案内と、元の画面への復帰</td><td>T-58、L-07、E-AUTH-003</td><td class="c">2・3</td><td>自動（t58_expiredSession、returnToOriginalScreen）＋手動</td></tr>
+<tr><td class="id">IT-019</td><td>ログアウト後は「戻る」で画面が見えない</td><td>T-60、H-01</td><td class="c">2・3</td><td>自動（t60_logout）＋手動</td></tr>
+<tr><td class="id">IT-020</td><td>出勤の二重送信を防ぐ</td><td>T-61、H-03、C-01</td><td class="c">2・3</td><td>自動（clockInApi）＋手動</td></tr>
+<tr><td class="id">IT-021</td><td>ユーザーの登録と情報の更新</td><td>FN-13・14、SCR-011・012、API-20〜23</td><td class="c">2</td><td>自動（userManagementFlow）</td></tr>
+<tr><td class="id">IT-022</td><td>勤怠の修正 API（同時編集の検出）</td><td>API-19、C-04、E-ATT-006</td><td class="c">2</td><td>自動（adminAttendanceApi）</td></tr>
+<tr><td class="id">IT-023</td><td>前日の退勤忘れは、出勤に日付を付けて表示する</td><td>SCR-004・SCR-008（v1.0 で追加）</td><td class="c">2</td><td>自動（previousDayShiftShowsDate）</td></tr>
+<tr><td class="id">IT-024</td><td>セキュリティヘッダーが付いている</td><td>S-08・S-13</td><td class="c">2</td><td>自動（securityHeaders）</td></tr>
+<tr><td class="id">IT-025</td><td>全画面が表示できる（SCR-001〜SCR-014）</td><td>基本設計 3.（画面一覧）</td><td class="c">2</td><td>自動（userScreens、adminScreens）</td></tr>
+</tbody></table>
+<p class="small">自動のみで確認できるシナリオ 11 件、手動を含むシナリオ 14 件。</p>
+</div>
+<div class="page">
+<h2>5.3 シナリオ</h2>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-001</th><td class="hname" colspan="3">一般ユーザーの出勤から退勤まで</td></tr>
+<tr><th>元の設計書</th><td>I-01、FN-01・03〜06・08、SCR-001・004・005、API-02・06〜10・13</td><th class="narrow">段階・実施</th><td>段階 3／手動（一部自動: punchApis）</td></tr>
+<tr><th>前提条件</th><td colspan="3">一般ユーザーが登録済みで未出勤。ブラウザ（Chrome／Edge）で開発用の環境を開く</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>ログイン画面でユーザー名・パスワードを入力し［ログイン］</td><td>打刻画面（一般）。状態 = 未出勤、［出勤］だけ有効</td><td>users.failed_login_count = 0</td></tr>
+<tr><td class="no">2</td><td>勤務地 = 在宅 を選び［出勤］</td><td>「出勤を記録しました（時刻）」、状態 = 勤務中、［退勤］［休憩開始］が有効</td><td>attendances に当日の行。work_location = 在宅、clock_out_at = NULL</td></tr>
+<tr><td class="no">3</td><td>［休憩開始］</td><td>「休憩を開始しました」、状態 = 休憩中、［休憩終了］だけ有効</td><td>break_records に行。break_end_at = NULL</td></tr>
+<tr><td class="no">4</td><td>［休憩終了］</td><td>「休憩を終了しました」、状態 = 勤務中</td><td>break_end_at が入る</td></tr>
+<tr><td class="no">5</td><td>［退勤］</td><td>「退勤を記録しました」、状態 = 退勤済、全ボタンが無効</td><td>clock_out_at が入る</td></tr>
+<tr><td class="no">6</td><td>［ユーザー情報］</td><td>出退勤記録表に当日の行（勤務地・出勤・退勤・休憩・労働時間・休憩総時間）</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-002</th><td class="hname" colspan="3">管理者が複数の休憩を登録し、月間合計を確かめる</td></tr>
+<tr><th>元の設計書</th><td>I-02、FN-17〜19、SCR-009・010・013、API-18・19</td><th class="narrow">段階・実施</th><td>段階 3／手動（一部自動: adminAttendanceApi）</td></tr>
+<tr><th>前提条件</th><td colspan="3">管理者でログイン済み。対象ユーザーに当月の退勤済みの勤怠がある</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>［管理者ホーム］→ 対象のユーザー名</td><td>社員ごとの詳細勤怠管理表。日別の表と月間合計</td><td>—</td></tr>
+<tr><td class="no">2</td><td>ある日の時間をクリック</td><td>勤怠編集ダイアログに、その日の出勤・退勤・休憩・勤務地</td><td>—</td></tr>
+<tr><td class="no">3</td><td>休憩を2回（12:00〜12:30、15:00〜15:20）にして［保存］</td><td>「勤怠を更新しました」。その日の休憩入・休憩終に2行、労働時間・休憩総時間が更新され、月間合計 = 各日の合計</td><td>attendances.version + 1、break_records が2件、attendance_change_logs に変更前・変更後の1件</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-003</th><td class="hname" colspan="3">退勤アラートの対象（22:00 の前後・前日の未退勤）</td></tr>
+<tr><th>元の設計書</th><td>I-03、FN-12、B-02・B-03</td><th class="narrow">段階・実施</th><td>段階 1／自動（AlertServiceTest）＋手動</td></tr>
+<tr><th>前提条件</th><td colspan="3">ユーザー A が今日出勤して未退勤、ユーザー B が前日から未退勤</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>21:59 に定期処理を実行</td><td>—</td><td>A の alert_voice_pending = false</td></tr>
+<tr><td class="no">2</td><td>22:00 以降に定期処理を実行</td><td>—</td><td>A・B とも alert_voice_pending = true。ログに「[B-07] 退勤アラート: 対象=…件」</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-004</th><td class="hname" colspan="3">音声通知が鳴り、確認すると止まる</td></tr>
+<tr><th>元の設計書</th><td>I-04・T-56・T-57、A-09・A-12・A-13、API-06・12</td><th class="narrow">段階・実施</th><td>段階 3／手動（ブラウザ）</td></tr>
+<tr><th>前提条件</th><td colspan="3">未退勤で alert_voice_pending = true。打刻画面を開いている（通知音は未有効）</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>そのまま次の状態取得（60秒ごと）を待つ</td><td>警告「退勤の打刻がありません（22:00を過ぎています）」だけ表示。音は鳴らない</td><td>—</td></tr>
+<tr><td class="no">2</td><td>［通知音を有効にする］</td><td>ボタンが消え、警告が出ている間は取得のたびに alarm.wav が鳴る</td><td>—</td></tr>
+<tr><td class="no">3</td><td>［確認］</td><td>警告が消え、音が止まる</td><td>alert_voice_pending = false</td></tr>
+<tr><td class="no">4</td><td>30分後の定期処理と次の取得を待つ</td><td>再び警告と音</td><td>alert_voice_pending = true、alert_voice_last_at が更新</td></tr>
+<tr><td class="no">5</td><td>［退勤］</td><td>警告と音が止まる</td><td>clock_out_at が入る</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-005</th><td class="hname" colspan="3">管理者の編集が一般ユーザーの記録に反映される</td></tr>
+<tr><th>元の設計書</th><td>I-05、FN-08・18、SCR-005・013</td><th class="narrow">段階・実施</th><td>段階 3／手動</td></tr>
+<tr><th>前提条件</th><td colspan="3">一般ユーザー A に退勤忘れの勤怠がある（前日から勤務中）</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>管理者が A の詳細で、その日の退勤「—」をクリックし 18:00 を入力して［保存］</td><td>「勤怠を更新しました」。その日が退勤済みになり、月間合計と出勤日数が増える</td><td>clock_out_at = その日の 18:00、version + 1</td></tr>
+<tr><td class="no">2</td><td>A でログインし［ユーザー情報］</td><td>出退勤記録表に修正後の退勤時刻と労働時間</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-006</th><td class="hname" colspan="3">ユーザーを削除すると、ログインできず一覧からも消える</td></tr>
+<tr><th>元の設計書</th><td>I-06・T-59、FN-15、SA-05・SA-09、API-24</td><th class="narrow">段階・実施</th><td>段階 3／自動（userManagementFlow）＋手動（ダイアログ）</td></tr>
+<tr><th>前提条件</th><td colspan="3">管理者でログイン済み。削除する一般ユーザー B がいる</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>B の［削除］→［キャンセル］</td><td>ダイアログが閉じ、B は一覧に残る</td><td>B の deleted_at = NULL</td></tr>
+<tr><td class="no">2</td><td>B の［削除］→［削除する］</td><td>「ユーザーを削除しました」。B が一覧から消え、件数が1減る（絞り込みは維持）</td><td>B の deleted_at = 現在時刻</td></tr>
+<tr><td class="no">3</td><td>B でログイン</td><td>「ユーザー名またはパスワードが違います」</td><td>—</td></tr>
+<tr><td class="no">4</td><td>自分の行の［削除］</td><td>ダイアログを開かずに「自分自身は削除できません」</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-007</th><td class="hname" colspan="3">負荷試験（500ユーザー相当）</td></tr>
+<tr><th>元の設計書</th><td>I-07、NFR-01・NFR-02</td><th class="narrow">段階・実施</th><td>段階 3／手動（JMeter）</td></tr>
+<tr><th>前提条件</th><td colspan="3">VM の本番構成。demo プロファイルで500名を投入済み</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>JMeter で 500スレッド、ramp-up 60秒、5分間: ログイン → 状態取得（API-06）→ 一覧の表示</td><td>応答時間の p95 が 3秒以内、エラー率 0%</td><td>ログに 3秒超の WARN が出ない</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-008</th><td class="hname" colspan="3">VM へのデプロイ後に HTTPS で表示できる</td></tr>
+<tr><th>元の設計書</th><td>I-08・T-50、S-11、TR-07</td><th class="narrow">段階・実施</th><td>段階 3／手動（docs/deploy.md の 12 章）</td></tr>
+<tr><th>前提条件</th><td colspan="3">VM（Ubuntu）に本番構成でデプロイ済み。証明書のルート認証局を登録した PC</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>https://（VMのIP）:8443/login を開く</td><td>証明書の警告なしでログイン画面。Cookie（JSESSIONID）に Secure・HttpOnly・SameSite=Lax</td><td>—</td></tr>
+<tr><td class="no">2</td><td>http://（VMのIP）:8080 を開く</td><td>応答しない</td><td>—</td></tr>
+<tr><td class="no">3</td><td>全画面を順に開く</td><td>すべて表示できる</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-009</th><td class="hname" colspan="3">権限のない操作は拒否される</td></tr>
+<tr><th>元の設計書</th><td>T-39・T-51、S-05、E-AUTH-004</td><th class="narrow">段階・実施</th><td>段階 2／自動（t39_forbidden、t51_passwordByUser）</td></tr>
+<tr><th>前提条件</th><td colspan="3">一般ユーザーでログイン中</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>GET /admin/attendance</td><td>403。エラーページ（SCR-014）で、管理者の画面は表示しない</td><td>—</td></tr>
+<tr><td class="no">2</td><td>PUT /api/admin/attendances/1</td><td>403、JSON の code = E-AUTH-004</td><td>—</td></tr>
+<tr><td class="no">3</td><td>POST /admin/users/（管理者のID）/password</td><td>403</td><td>管理者の password_hash は変わらない</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-010</th><td class="hname" colspan="3">未ログインでは保護された画面・API を使えない</td></tr>
+<tr><th>元の設計書</th><td>T-40、S-05、E-AUTH-003</td><th class="narrow">段階・実施</th><td>段階 2／自動（t40_unauthenticated）</td></tr>
+<tr><th>前提条件</th><td colspan="3">未ログイン</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>GET /attendance/records</td><td>/login?required へ移動（データは返らない）</td><td>—</td></tr>
+<tr><td class="no">2</td><td>GET /api/attendance/status</td><td>401、JSON の code = E-AUTH-003</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-011</th><td class="hname" colspan="3">CSRF トークンのない更新は拒否される</td></tr>
+<tr><th>元の設計書</th><td>T-41、S-07</td><th class="narrow">段階・実施</th><td>段階 2／自動（t41_csrf）</td></tr>
+<tr><th>前提条件</th><td colspan="3">ログイン中</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>CSRF トークンなしで POST /api/attendance/clock-in</td><td>403</td><td>attendances は0件のまま</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-012</th><td class="hname" colspan="3">スクリプトを含むユーザー名は文字として表示される</td></tr>
+<tr><th>元の設計書</th><td>T-42、S-08</td><th class="narrow">段階・実施</th><td>段階 2／自動（t42_xss）</td></tr>
+<tr><th>前提条件</th><td colspan="3">ユーザー名が &lt;script&gt;alert(1)&lt;/script&gt; のユーザーを DB に登録</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>管理者で社員全員勤怠管理表を開く</td><td>&amp;lt;script&amp;gt; とエスケープして表示され、スクリプトは実行されない。CSP ヘッダーに script-src 'self'</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-013</th><td class="hname" colspan="3">名前行の指定は SQL として解釈されない</td></tr>
+<tr><th>元の設計書</th><td>T-43、S-09</td><th class="narrow">段階・実施</th><td>段階 2／自動（t43_sqlInjection）</td></tr>
+<tr><th>前提条件</th><td colspan="3">管理者でログイン中</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>GET /admin/attendance?initial=1' OR '1'='1</td><td>200。「名前行の指定が正しくありません」と表示（SQL として解釈されない）</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-014</th><td class="hname" colspan="3">エラー時はエラーページで、詳細は出さない</td></tr>
+<tr><th>元の設計書</th><td>T-44、S-12、SCR-014、E-SYS-001</td><th class="narrow">段階・実施</th><td>段階 2・3／自動（t44_errorPage）＋手動</td></tr>
+<tr><th>前提条件</th><td colspan="3">ログイン中</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>存在しない URL を開く</td><td>404。「ページを表示できません。」と［ホームへ］。スタックトレースは出ない</td><td>—</td></tr>
+<tr><td class="no">2</td><td>（手動）DB を止めてから出勤する</td><td>「データの保存に失敗しました。時間をおいて再度お試しください」</td><td>ログに ERROR（例外クラス・SQLState）</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-015</th><td class="hname" colspan="3">変更した連絡先が部署内一覧に表示される</td></tr>
+<tr><th>元の設計書</th><td>T-45、FN-09・10、SCR-006・007、API-15・16</td><th class="narrow">段階・実施</th><td>段階 3／手動（一部自動: profileSave）</td></tr>
+<tr><th>前提条件</th><td colspan="3">A と B が同じ部署</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>A が個人情報変更で電話番号 090-1234-5678 を保存</td><td>出退勤記録表に「保存しました」</td><td>A の phone_number = 09012345678</td></tr>
+<tr><td class="no">2</td><td>B が［部署の状況］</td><td>A の行に 090-1234-5678</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-016</th><td class="hname" colspan="3">パスワードは管理者だけが設定できる</td></tr>
+<tr><th>元の設計書</th><td>T-47、決定 #19・#20、SCR-003・006</td><th class="narrow">段階・実施</th><td>段階 2／自動（t47_noPasswordChange、userScreens）</td></tr>
+<tr><th>前提条件</th><td colspan="3">一般ユーザーでログイン中</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>個人情報変更（SCR-006）を開く</td><td>パスワードの入力欄がない</td><td>—</td></tr>
+<tr><td class="no">2</td><td>パスワード忘れ（SCR-003）を開く</td><td>管理者への連絡を案内する</td><td>—</td></tr>
+<tr><td class="no">3</td><td>POST /password-reset</td><td>受け付けない（405）</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-017</th><td class="hname" colspan="3">社員全員の一覧のページ送りと絞り込み</td></tr>
+<tr><th>元の設計書</th><td>T-55、SA-01〜SA-08、API-17</td><th class="narrow">段階・実施</th><td>段階 3／手動（一部自動: t55_paging）</td></tr>
+<tr><th>前提条件</th><td colspan="3">管理者でログイン。全社で120名以上</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>社員全員勤怠管理表を開く</td><td>「該当 N名（1〜50名を表示）」、［前へ］は無効</td><td>—</td></tr>
+<tr><td class="no">2</td><td>［次へ］</td><td>51〜100名を表示</td><td>—</td></tr>
+<tr><td class="no">3</td><td>部署で絞り込み、［次へ］［前へ］</td><td>件数とページ番号が更新され、ページを移っても絞り込みが維持される</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-018</th><td class="hname" colspan="3">セッション切れの案内と、元の画面への復帰</td></tr>
+<tr><th>元の設計書</th><td>T-58、L-07、E-AUTH-003</td><th class="narrow">段階・実施</th><td>段階 2・3／自動（t58_expiredSession、returnToOriginalScreen）＋手動</td></tr>
+<tr><th>前提条件</th><td colspan="3">ログイン後、30分以上操作しない</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>出退勤記録表を開く</td><td>/login?expired。「ログインの有効期限が切れました。再度ログインしてください」</td><td>—</td></tr>
+<tr><td class="no">2</td><td>再びログイン</td><td>元の画面（出退勤記録表）に戻る</td><td>—</td></tr>
+<tr><td class="no">3</td><td>（一般ユーザーが管理者の URL を開いていた場合）再びログイン</td><td>ホームに移動する</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-019</th><td class="hname" colspan="3">ログアウト後は「戻る」で画面が見えない</td></tr>
+<tr><th>元の設計書</th><td>T-60、H-01</td><th class="narrow">段階・実施</th><td>段階 2・3／自動（t60_logout）＋手動</td></tr>
+<tr><th>前提条件</th><td colspan="3">打刻画面を開いている</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>［ログアウト］</td><td>/login?logout。「ログアウトしました」</td><td>—</td></tr>
+<tr><td class="no">2</td><td>ブラウザの「戻る」</td><td>打刻画面は表示されず、ログイン画面になる</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-020</th><td class="hname" colspan="3">出勤の二重送信を防ぐ</td></tr>
+<tr><th>元の設計書</th><td>T-61、H-03、C-01</td><th class="narrow">段階・実施</th><td>段階 2・3／自動（clockInApi）＋手動</td></tr>
+<tr><th>前提条件</th><td colspan="3">一般ユーザーで未出勤</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>［出勤］をすばやく2回押す</td><td>ボタンが無効になり「処理中…」。2回目が届いた場合は「本日は既に出勤が記録されています」</td><td>当日の勤怠は1件だけ</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-021</th><td class="hname" colspan="3">ユーザーの登録と情報の更新</td></tr>
+<tr><th>元の設計書</th><td>FN-13・14、SCR-011・012、API-20〜23</td><th class="narrow">段階・実施</th><td>段階 2／自動（userManagementFlow）</td></tr>
+<tr><th>前提条件</th><td colspan="3">管理者でログイン中</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>新規ユーザー登録で必須項目を入力して［登録］</td><td>一覧に戻り「ユーザーを登録しました」</td><td>users に1行（password_hash は BCrypt）</td></tr>
+<tr><td class="no">2</td><td>パスワード = short で登録</td><td>400 で画面を再表示し「パスワードは8文字以上で英字と数字を含めてください」</td><td>行は増えない</td></tr>
+<tr><td class="no">3</td><td>ユーザー情報編集で保存（戻り先は絞り込み付きの一覧）</td><td>絞り込みを保ったまま一覧に戻り「ユーザー情報を更新しました」</td><td>users.version + 1</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-022</th><td class="hname" colspan="3">勤怠の修正 API（同時編集の検出）</td></tr>
+<tr><th>元の設計書</th><td>API-19、C-04、E-ATT-006</td><th class="narrow">段階・実施</th><td>段階 2／自動（adminAttendanceApi）</td></tr>
+<tr><th>前提条件</th><td colspan="3">管理者でログイン中。退勤済みの勤怠がある</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>PUT /api/admin/attendances/{id}（8:30〜17:30、休憩1時間、取得時の版）</td><td>200。workMinutes = 480、breakMinutes = 60</td><td>version + 1</td></tr>
+<tr><td class="no">2</td><td>同じ内容・同じ（古い）版でもう一度 PUT</td><td>409、code = E-ATT-006</td><td>変わらない</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-023</th><td class="hname" colspan="3">前日の退勤忘れは、出勤に日付を付けて表示する</td></tr>
+<tr><th>元の設計書</th><td>SCR-004・SCR-008（v1.0 で追加）</td><th class="narrow">段階・実施</th><td>段階 2／自動（previousDayShiftShowsDate）</td></tr>
+<tr><th>前提条件</th><td colspan="3">A が前日 9:00 に出勤して未退勤、B が当日 9:30 に出勤</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>A で打刻画面を開く</td><td>「出勤 11月18日（水）09:00」を赤枠で表示</td><td>—</td></tr>
+<tr><td class="no">2</td><td>B で打刻画面を開く</td><td>「出勤 09:30」（日付なし）</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-024</th><td class="hname" colspan="3">セキュリティヘッダーが付いている</td></tr>
+<tr><th>元の設計書</th><td>S-08・S-13</td><th class="narrow">段階・実施</th><td>段階 2／自動（securityHeaders）</td></tr>
+<tr><th>前提条件</th><td colspan="3">—</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>GET /login</td><td>X-Frame-Options: DENY、X-Content-Type-Options: nosniff、Referrer-Policy: same-origin、Content-Security-Policy: default-src 'self' …</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+<section class="it">
+<table class="grid it-head"><tbody>
+<tr><th class="hid">IT-025</th><td class="hname" colspan="3">全画面が表示できる（SCR-001〜SCR-014）</td></tr>
+<tr><th>元の設計書</th><td>基本設計 3.（画面一覧）</td><th class="narrow">段階・実施</th><td>段階 2／自動（userScreens、adminScreens）</td></tr>
+<tr><th>前提条件</th><td colspan="3">一般ユーザー・管理者でログイン</td></tr>
+</tbody></table>
+<table class="grid it-steps"><colgroup><col class="c-no"><col class="c-op"><col class="c-scr"><col class="c-db"></colgroup>
+<thead><tr><th>手順</th><th>操作</th><th>期待結果（画面）</th><th>期待結果（DB・ログ）</th></tr></thead>
+<tbody><tr><td class="no">1</td><td>一般の各画面（打刻・記録表・部署・個人情報・パスワード忘れ）を開く</td><td>すべて 200 で表示。未来の月は「未来の月は表示できません」</td><td>—</td></tr>
+<tr><td class="no">2</td><td>管理者の各画面（打刻・全員・詳細・登録・編集）を開く</td><td>すべて 200 で表示。存在しないユーザーの詳細は 404</td><td>—</td></tr></tbody></table>
+<table class="grid it-foot"><tbody><tr><th>結果</th><td><span class="cb">□</span> 合格　<span class="cb">□</span> 不合格</td><th>日付</th><td></td><th>担当</th><td></td><th>備考</th><td class="wide"></td></tr></tbody></table>
+</section>
+</div>
+
+<!-- 6 -->
+<div class="page">
+<h1>6. 要件・設計書との対応（トレーサビリティ）</h1>
+<h2>6.1 要件 → テスト</h2>
+<table class="grid"><thead><tr><th style="width:10%">要件ID</th><th style="width:18%">要件名</th><th style="width:36%">単体テスト</th><th>結合テスト</th></tr></thead><tbody>
+<tr><td class="id">FR-G-01</td><td>ログイン</td><td>UT-055〜UT-059、UT-061</td><td>IT-001、IT-010、IT-018、IT-019</td></tr>
+<tr><td class="id">FR-G-02</td><td>勤怠入力（打刻）</td><td>UT-006〜UT-010、UT-019、UT-020</td><td>IT-001、IT-020</td></tr>
+<tr><td class="id">FR-G-03</td><td>勤務場所登録</td><td>UT-006、UT-016〜UT-018</td><td>IT-001</td></tr>
+<tr><td class="id">FR-G-04</td><td>連絡先登録</td><td>UT-037、UT-040</td><td>IT-015、IT-016</td></tr>
+<tr><td class="id">FR-G-05</td><td>勤怠状況一覧表示</td><td>UT-050</td><td>IT-015</td></tr>
+<tr><td class="id">FR-G-06</td><td>休憩打刻</td><td>UT-002、UT-011〜UT-015</td><td>IT-001</td></tr>
+<tr><td class="id">FR-G-07</td><td>退勤アラート</td><td>UT-021〜UT-027</td><td>IT-003、IT-004、IT-023</td></tr>
+<tr><td class="id">FR-A-01</td><td>ユーザー管理</td><td>UT-028〜UT-041、UT-062〜UT-064</td><td>IT-006、IT-009、IT-021</td></tr>
+<tr><td class="id">FR-A-02</td><td>勤務時間集計</td><td>UT-051〜UT-054</td><td>IT-002、IT-017</td></tr>
+<tr><td class="id">FR-A-03</td><td>労働時間計算</td><td>UT-001〜UT-005、UT-042〜UT-049</td><td>IT-002、IT-005、IT-022</td></tr>
+<tr><td class="id">NFR-01・02</td><td>性能</td><td>—</td><td>IT-007、IT-017</td></tr>
+<tr><td class="id">NFR-03</td><td>パスワードの保存</td><td>UT-028、UT-039、UT-065</td><td>—</td></tr>
+<tr><td class="id">NFR-04</td><td>未ログインの制限</td><td>—</td><td>IT-010、IT-018、IT-019</td></tr>
+<tr><td class="id">NFR-05</td><td>管理者の権限制御</td><td>UT-034、UT-060、UT-061</td><td>IT-009</td></tr>
+<tr><td class="id">NFR-06</td><td>稼働（VM）</td><td>—</td><td>IT-008</td></tr>
+<tr><td class="id">CR-02</td><td>セキュリティ</td><td>UT-057、UT-028</td><td>IT-011、IT-012、IT-013、IT-024</td></tr>
+<tr><td class="id">CR-03</td><td>エラー処理</td><td>UT-007、UT-031、UT-043</td><td>IT-014</td></tr>
+</tbody></table>
+<h2>6.2 詳細設計書のテストID → 本書のテストID</h2>
+<p class="small">詳細設計書 11.1 のテストケース T-01〜T-61 と、11.2（基本設計 10.3）の結合テスト項目 I-01〜I-08 の対応。すべてのIDに対応するケースがある。</p>
+<table class="grid"><thead><tr><th>設計書</th><th>本書</th><th>設計書</th><th>本書</th><th>設計書</th><th>本書</th></tr></thead><tbody>
+<tr><td class="id">T-01</td><td>UT-028</td><td class="id">T-24</td><td>UT-024</td><td class="id">T-47</td><td>IT-016</td></tr>
+<tr><td class="id">T-02</td><td>UT-055</td><td class="id">T-25</td><td>UT-025</td><td class="id">T-48</td><td>UT-062</td></tr>
+<tr><td class="id">T-03</td><td>UT-056</td><td class="id">T-26</td><td>UT-026</td><td class="id">T-49</td><td>UT-064</td></tr>
+<tr><td class="id">T-04</td><td>UT-057</td><td class="id">T-27</td><td>UT-029</td><td class="id">T-50</td><td>IT-008</td></tr>
+<tr><td class="id">T-05</td><td>UT-058</td><td class="id">T-28</td><td>UT-030</td><td class="id">T-51</td><td>IT-009</td></tr>
+<tr><td class="id">T-06</td><td>UT-006</td><td class="id">T-29</td><td>UT-031</td><td class="id">T-52</td><td>UT-038</td></tr>
+<tr><td class="id">T-07</td><td>UT-007</td><td class="id">T-30</td><td>UT-033</td><td class="id">T-53</td><td>UT-039</td></tr>
+<tr><td class="id">T-08</td><td>UT-008</td><td class="id">T-31</td><td>UT-034</td><td class="id">T-54</td><td>UT-039</td></tr>
+<tr><td class="id">T-09</td><td>UT-009</td><td class="id">T-32</td><td>UT-060</td><td class="id">T-55</td><td>UT-052・IT-017</td></tr>
+<tr><td class="id">T-10</td><td>UT-010</td><td class="id">T-33</td><td>UT-043</td><td class="id">T-56</td><td>IT-004</td></tr>
+<tr><td class="id">T-11</td><td>UT-011</td><td class="id">T-34</td><td>UT-044</td><td class="id">T-57</td><td>IT-004</td></tr>
+<tr><td class="id">T-12</td><td>UT-012</td><td class="id">T-35</td><td>UT-046</td><td class="id">T-58</td><td>IT-018</td></tr>
+<tr><td class="id">T-13</td><td>UT-013</td><td class="id">T-36</td><td>UT-050</td><td class="id">T-59</td><td>IT-006</td></tr>
+<tr><td class="id">T-14</td><td>UT-014</td><td class="id">T-37</td><td>UT-051</td><td class="id">T-60</td><td>IT-019</td></tr>
+<tr><td class="id">T-15</td><td>UT-015</td><td class="id">T-38</td><td>UT-061</td><td class="id">T-61</td><td>IT-020</td></tr>
+<tr><td class="id">T-16</td><td>UT-001</td><td class="id">T-39</td><td>IT-009</td><td class="id">I-01</td><td>IT-001</td></tr>
+<tr><td class="id">T-17</td><td>UT-002</td><td class="id">T-40</td><td>IT-010</td><td class="id">I-02</td><td>IT-002</td></tr>
+<tr><td class="id">T-18</td><td>UT-003</td><td class="id">T-41</td><td>IT-011</td><td class="id">I-03</td><td>IT-003</td></tr>
+<tr><td class="id">T-19</td><td>UT-016</td><td class="id">T-42</td><td>IT-012</td><td class="id">I-04</td><td>IT-004</td></tr>
+<tr><td class="id">T-20</td><td>UT-017</td><td class="id">T-43</td><td>IT-013</td><td class="id">I-05</td><td>IT-005</td></tr>
+<tr><td class="id">T-21</td><td>UT-021</td><td class="id">T-44</td><td>IT-014</td><td class="id">I-06</td><td>IT-006</td></tr>
+<tr><td class="id">T-22</td><td>UT-022</td><td class="id">T-45</td><td>IT-015</td><td class="id">I-07</td><td>IT-007</td></tr>
+<tr><td class="id">T-23</td><td>UT-023</td><td class="id">T-46</td><td>UT-037</td><td class="id">I-08</td><td>IT-008</td></tr>
+</tbody></table>
+</div>
+
+<!-- 7 -->
+<div class="page">
+<h1>7. レビューの観点</h1>
+<p>手本の観点で、作成者以外のメンバーが確認する。確認したら □ に印を付け、指摘は 9章の変更履歴・レビュー記録に残す。</p>
+<table class="grid check"><thead><tr><th style="width:6%;text-align:center">確認</th><th style="width:46%">観点</th><th>本書での確認方法</th></tr></thead><tbody>
+<tr><td class="cbx">□</td><td>設計書の項目ごとに、対応するケースがある</td><td>6.2 で T-01〜T-61・I-01〜I-08 のすべてに対応があるか。新しい画面項目・API に対応するケースがあるか</td></tr>
+<tr><td class="cbx">□</td><td>1ケースで確認することは1つだけ</td><td>単体テストの「期待結果」に、関係のない複数の確認が混ざっていないか</td></tr>
+<tr><td class="cbx">□</td><td>期待結果を、画面・DB・戻り値で確認できる</td><td>「正しく動く」などのあいまいな書き方がないか。エラーはエラーコードで書いてあるか</td></tr>
+<tr><td class="cbx">□</td><td>前提条件とデータが、再現できる形で書いてある</td><td>時刻・ユーザー・権限・既存の勤怠が書いてあるか（3.2 の固定時刻を含む）</td></tr>
+<tr><td class="cbx">□</td><td>異常系と境界値のケースがある</td><td>各クラスに異常系があるか。時刻・人数・文字数・日付の境目にケースがあるか</td></tr>
+<tr><td class="cbx">□</td><td>テストIDから設計書へ追跡できる</td><td>「設計書の参照」「元の設計書」が空でないか</td></tr>
+</tbody></table>
+
+</div>
+<div class="page">
+<h1>8. 不具合の記録（様式）</h1>
+<table class="grid"><thead><tr><th style="width:8%">不具合ID</th><th style="width:8%">テストID</th><th style="width:30%">内容（手順・期待結果・実際の結果）</th><th style="width:7%">重要度</th><th style="width:9%">発見日</th><th style="width:8%">担当</th><th style="width:9%">修正日</th><th style="width:10%">再テスト結果</th><th>状態</th></tr></thead><tbody>
+<tr><td class="id">BUG-001</td><td></td><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="id">BUG-002</td><td></td><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td class="id">BUG-003</td><td></td><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<p class="small">重要度: 高（業務が止まる・データが壊れる・セキュリティ）／中（機能の一部が使えない）／低（表示・文言）。状態: 未対応 → 修正済み → 再テスト済み。</p>
+
+<h1 style="margin-top:18px">9. 変更履歴・レビュー記録</h1>
+<table class="grid"><thead><tr><th style="width:8%">版</th><th style="width:14%">日付</th><th>内容</th><th style="width:16%">作成者</th></tr></thead><tbody>
+<tr><td>v1.0</td><td>2026年12月7日</td><td>新規作成。詳細設計書 v2.3 の 11. と基本設計書 v2.3 の 10. を元に、単体テスト 66 ケース・結合テスト 25 シナリオを作成</td><td>SZO・YKH・NAH</td></tr>
+</tbody></table>
+<table class="grid"><thead><tr><th style="width:16%">区分</th><th style="width:14%">日付</th><th>内容</th><th style="width:16%">結果</th></tr></thead><tbody>
+<tr><td>チームレビュー</td><td>（未実施）</td><td>7章の観点で相互レビュー</td><td>未実施</td></tr>
+<tr><td>講師レビュー</td><td>（未実施）</td><td>授業で指定された成果物の形式と内容の確認</td><td>未実施</td></tr>
+</tbody></table>
+</div>
+</body></html>
