@@ -3,10 +3,10 @@
   "configurations": [
     {
       "type": "java",
-      "name": "taikinkanri (dev)",
+      "name": "attendance (dev)",
       "request": "launch",
-      "mainClass": "com.example.taikinkanri.TaikinkanriApplication",
-      "projectName": "taikinkanri",
+      "mainClass": "com.example.attendance.AttendanceApplication",
+      "projectName": "attendance",
       "envFile": "${workspaceFolder}/.env"
     }
   ]
