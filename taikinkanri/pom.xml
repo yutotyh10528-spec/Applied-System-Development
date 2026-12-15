@@ -13,7 +13,7 @@
     </parent>
 
     <groupId>com.example</groupId>
-    <artifactId>attendance</artifactId>
+    <artifactId>taikinkanri</artifactId>
     <version>1.0.0</version>
     <name>WEB勤怠管理システム</name>
     <description>WEB勤怠管理システム（設計書 v2.3 準拠）</description>
