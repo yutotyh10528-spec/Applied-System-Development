@@ -14,6 +14,9 @@ spring:
       maximum-pool-size: 20
       # E-SYS-001: ロック待ちは5秒で打ち切る
       connection-init-sql: SET lock_timeout = '5s'
+      # E-SYS-001: DB に接続できないときも5秒で打ち切る（既定は30秒）。
+      # 画面の通信は10秒で打ち切るため、それより先に「データの保存に失敗しました」を返す
+      connection-timeout: 5000
   jpa:
     open-in-view: false
     hibernate:
